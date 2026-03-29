@@ -1,0 +1,296 @@
+{% extends "home/base/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+/* --- 1. CSS Variables for Consistent Theming --- */
+:root {
+    --primary-color: #28a745;
+    --primary-hover: #218838;
+    --text-dark: #2c3e50;
+    --text-muted: #6c757d;
+    --card-bg: #ffffff;
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.12);
+    --radius-lg: 16px;
+    --radius-sm: 8px;
+    --transition-smooth: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+/* --- 2. Refined Header --- */
+.news-header {
+    text-align: center;
+    padding: 280px 20px 80px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.4), rgba(0,0,0,0.8)),
+                url("{% static 'home/images/banner4.png' %}");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed; /* Adds a subtle parallax effect */
+    color: white;
+    margin-bottom: 60px;
+    border-radius: 0 0 24px 24px; /* Only round the bottom for a seamless top */
+}
+
+.news-header h1 {
+    color: #fff;
+    font-size: 3.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin: 0;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* --- 3. Gallery Layout & Container --- */
+.gallery-section {
+    padding: 0 24px 80px;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 32px; /* Perfect spacing for modern layouts */
+}
+
+/* --- 4. Premium Card Styling --- */
+.gallery-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition-smooth);
+    border: 1px solid rgba(0,0,0,0.03);
+    overflow: hidden; /* Keeps the rounded corners clean */
+}
+
+.gallery-card-link:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* --- 5. Image Container with Aspect Ratio --- */
+.gallery-item {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3; /* THIS IS KEY: Forces all images to be the exact same shape */
+    overflow: hidden;
+    background-color: #f4f6f8; /* Placeholder color while image loads */
+}
+
+.gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.gallery-card-link:hover .gallery-item img {
+    transform: scale(1.06);
+}
+
+/* --- 6. Elegant Overlay --- */
+.overlay {
+    position: absolute;
+    inset: 0; /* Shorthand for top, right, bottom, left 0 */
+    background: linear-gradient(to top, rgba(40, 167, 69, 0.9) 0%, rgba(33, 136, 56, 0.4) 100%);
+    backdrop-filter: blur(2px); /* Modern frosted glass effect */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: var(--transition-smooth);
+}
+
+.gallery-card-link:hover .overlay {
+    opacity: 1;
+}
+
+.overlay-btn {
+    color: var(--primary-color);
+    background: #fff;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 12px 28px;
+    border-radius: 50px;
+    transform: translateY(20px);
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.gallery-card-link:hover .overlay-btn {
+    transform: translateY(0);
+}
+
+/* --- 7. Info Typography --- */
+.gallery-info {
+    padding: 24px 20px;
+    text-align: center;
+    /* Changed from solid white to a subtle shaded gradient */
+    background: linear-gradient(to bottom, #ffffff 0%, #f4f6f8 100%);
+    flex-grow: 1; 
+    
+    /* Adds a subtle inner shadow at the top to separate it from the image */
+    box-shadow: inset 0 6px 8px -6px rgba(0, 0, 0, 0.15);
+    
+    /* Optional: ensures a clean line at the top of the container */
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+
+.gallery-info h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.25rem;
+    color: var(--text-dark);
+    font-weight: 700;
+    /* Truncate text with ... if the album name is too long */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.gallery-info p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.gallery-info p::before {
+    content: '📷'; /* Adds a subtle camera emoji/icon */
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+/* --- 8. Modernized Pagination --- */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 60px;
+    margin-bottom: 20px;
+}
+
+.pagination a, .pagination span {
+    padding: 10px 18px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    color: var(--text-dark);
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.pagination a:hover {
+    background: var(--primary-color);
+    color: #fff;
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 10px rgba(40, 167, 69, 0.25);
+}
+
+.pagination .current {
+    background: var(--primary-color);
+    color: #fff;
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 10px rgba(40, 167, 69, 0.25);
+}
+
+.pagination .disabled {
+    color: #adb5bd;
+    cursor: not-allowed;
+    background: #f8f9fa;
+    border-color: #e2e8f0;
+}
+
+/* --- Responsive Adjustments --- */
+@media (max-width: 768px) {
+    .news-header h1 {
+        font-size: 2.5rem;
+    }
+    .gallery-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+        gap: 24px;
+    }
+}
+</style>
+{% endblock extra_css %}
+
+{% block main %}
+
+<div class="news-header">
+    <h1>Photo Gallery</h1>
+</div>
+
+<div class="gallery-section">
+    <div class="gallery-grid">
+        {% for album in page_obj %}
+        <a href="{% url 'photos' album.slug %}" class="gallery-card-link">
+            
+            <div class="gallery-item">
+                {% if album.banner %}
+                    <img src="{{ album.banner.url }}" alt="{{ album.title }}" loading="lazy">
+                {% else %}
+                    <img src="{% static 'default_album.jpg' %}" alt="{{ album.title }}" loading="lazy">
+                {% endif %}
+                
+                <div class="overlay">
+                    <span class="overlay-btn">View Album</span>
+                </div>
+            </div>
+
+            <div class="gallery-info">
+                <h3>{{ album.title }}</h3>
+                <p>{{ album.photos.count }} Photo{{ album.photos.count|pluralize }}</p>
+            </div>
+
+        </a>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 80px 20px; background: #f8f9fa; border-radius: 16px; border: 2px dashed #dee2e6;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">📸</div>
+            <h3 style="color: #2c3e50; margin: 0 0 10px 0;">No Albums Yet</h3>
+            <p style="color: #6c757d; margin: 0;">Check back later for new photos!</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1" title="First Page">← First</a>
+            <a href="?page={{ page_obj.previous_page_number }}">Prev</a>
+        {% else %}
+            <span class="disabled">← First</span>
+            <span class="disabled">Prev</span>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <span class="current">{{ num }}</span>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <a href="?page={{ num }}">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}" title="Last Page">Last →</a>
+        {% else %}
+            <span class="disabled">Next</span>
+            <span class="disabled">Last →</span>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% endblock main %}

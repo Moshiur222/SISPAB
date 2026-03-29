@@ -1,0 +1,187 @@
+
+{% extends "home/base/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+/* Header */
+.news-header {
+    text-align: center;
+    padding: 310px 20px 50px;
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+                url("{% static 'home/images/banner4.png' %}");
+    background-size: cover;
+    background-position: center;
+    color: white;
+    margin-bottom: 50px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+.news-header h1 {
+    font-size: 3rem;
+    font-weight: 400;
+    color: white;
+    margin-bottom: 15px;
+}
+
+/* Filter Bar */
+.filter-bar {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.filter-btn {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 10px 25px;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-weight: 600;
+    transition: 0.3s;
+    color: #333;
+}
+
+.filter-btn.active {
+    background: #3498db;
+    color: #fff;
+    border-color: #3498db;
+}
+
+/* Table */
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.custom-table th, .custom-table td {
+    border: 1px solid #ddd;
+    padding: 12px 8px;
+    text-align: center;
+}
+
+.custom-table th {
+    background-color: #f8f8f8;
+    font-weight: bold;
+}
+
+.highlight-row {
+    background-color: #fffbcc !important;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+}
+
+.modal-content {
+    background: #fff;
+    border-radius: 10px;
+    max-width: 800px;
+    margin: 80px auto;
+    padding: 30px;
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    top: 15px; right: 20px;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+</style>
+{% endblock %}
+
+{% block main %}
+
+<div class="news-header">
+    <h1>Membership List</h1>
+</div>
+
+<div class="filter-bar">
+    <button class="filter-btn active" onclick="filterMembers('all', this)">All</button>
+    <button class="filter-btn" onclick="filterMembers('Yes', this)">Aggregator</button>
+    <button class="filter-btn" onclick="filterMembers('No', this)">No Aggregator</button>
+</div>
+
+<div class="table-container">
+    <table class="custom-table" id="memberTable">
+        <thead>
+            <tr>
+                <th style="width: 5%;">SL No.</th>
+                <th style="width: 20%;">Member Id</th>
+                <th style="width: 20%;">Company Name</th>
+                <th style="width: 20%;">Owner Name</th>
+                <th style="width: 20%;">Designation</th>
+            </tr>
+        </thead>
+        <tbody id="memberGrid">
+            {% for member in members %}
+            <tr class="member-row" data-aggregator="{{ member.is_aggregator|lower }}" data-href="{% url 'member_detail' member.slug %}" style="cursor:pointer;">
+                <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+                <td>{% if member.user_type == 1 %}AGM-{{ member.member_id }}{% else %}AGU-{{ member.member_id }}{% endif %}</td>
+                <td>{{ member.company_name }}</td>
+                <td>
+                    {{ member.name }}
+                </td>
+                <td><span class="text-muted">{{ member.designation }}</span></td>
+            </tr>
+            {% empty %}
+            <tr id="emptyRow">
+                <td colspan="7" style="padding: 30px; text-align: center; color: #666;">
+                    <h3>No Members Found</h3>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div id="news-modal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <div id="modal-body"></div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function filterMembers(type, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const rows = document.querySelectorAll('.member-row');
+    rows.forEach(row => {
+        const rowType = row.dataset.aggregator;
+        if(type === 'all' || rowType === type.toLowerCase()) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+// Make rows clickable
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.member-row').forEach(row => {
+        row.addEventListener('click', () => {
+            const href = row.dataset.href;
+            if(href) window.location.href = href;
+        });
+    });
+
+    // Modal close
+    const modal = document.getElementById('news-modal');
+    const closeBtn = document.querySelector('.modal-close');
+    if(closeBtn) closeBtn.onclick = () => modal.style.display = "none";
+    window.onclick = (e) => { if(e.target === modal) modal.style.display = "none"; };
+});
+</script>
+{% endblock %}

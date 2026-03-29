@@ -1,0 +1,1485 @@
+{% extends "admin/base/base.html" %}
+{% load static %}
+{% block custom_css %}
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css"/>
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css"/>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Include BDT Font for better symbol display -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+/* ==========================================================================
+   COMPACT PROFESSIONAL DESIGN - Meeting Call List
+   ========================================================================== */
+:root {
+    --primary-50: #eef2ff;
+    --primary-100: #e0e7ff;
+    --primary-200: #c7d2fe;
+    --primary-300: #a5b4fc;
+    --primary-400: #818cf8;
+    --primary-500: #6366f1;
+    --primary-600: #4f46e5;
+    --primary-700: #4338ca;
+    
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    
+    --warning-500: #f59e0b;
+    --warning-600: #d97706;
+    --danger-500: #ef4444;
+    --danger-600: #dc2626;
+    --info-500: #0ea5e9;
+    --success-500: #10b981;
+    --success-600: #059669;
+}
+
+/* Global font - Compact */
+body, .card, .table, .btn, input, select, .form-control {
+    font-family: 'Inter', sans-serif;
+    font-size: 13px !important;
+}
+
+/* Main Container */
+.calls-container {
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+
+/* Page Header */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header-icon {
+    width: 44px;
+    height: 44px;
+    background: var(--primary-100);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-600);
+    font-size: 1.5rem;
+}
+
+.header-text h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.header-text p {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    margin: 0.1rem 0 0;
+}
+
+.btn-back {
+    padding: 0.4rem 1rem;
+    background: white;
+    border: 1px solid var(--gray-300);
+    border-radius: 6px;
+    color: var(--gray-700);
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.btn-back:hover {
+    background: var(--gray-50);
+    border-color: var(--primary-400);
+    color: var(--primary-600);
+}
+
+/* Stats Cards - Compact */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.2s;
+}
+
+.stat-card:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    border-color: var(--primary-300);
+}
+
+.stat-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--primary-50);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-600);
+    font-size: 1.25rem;
+}
+
+.stat-content h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0;
+    line-height: 1.1;
+}
+
+.stat-content p {
+    font-size: 0.7rem;
+    color: var(--gray-500);
+    margin: 0.1rem 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+/* BDT Symbol Styling */
+.bdt-symbol {
+    font-family: 'Inter', 'SolaimanLipi', 'Nikosh', sans-serif;
+    font-weight: 600;
+}
+
+/* Alert */
+.alert-modern {
+    margin-bottom: 1.5rem;
+    padding: 0.6rem 1rem;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: #166534;
+}
+
+.alert-modern i {
+    color: #10b981;
+    font-size: 1rem;
+}
+
+.alert-modern button {
+    background: transparent;
+    border: none;
+    color: #86efac;
+    cursor: pointer;
+    padding: 0.2rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.alert-modern button:hover {
+    background: rgba(255,255,255,0.5);
+    color: #166534;
+}
+
+/* Main Card */
+.main-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.card-header {
+    padding: 0.8rem 1.2rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-header h5 {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.card-header h5 i {
+    color: var(--primary-500);
+    font-size: 1rem;
+}
+
+.header-badge {
+    background: white;
+    padding: 0.2rem 0.8rem;
+    border-radius: 50px;
+    font-size: 0.7rem;
+    color: var(--gray-600);
+    border: 1px solid var(--gray-200);
+}
+
+/* Table */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.table-clean {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px !important;
+}
+
+.table-clean thead th {
+    background: var(--gray-50);
+    padding: 8px 10px !important;
+    font-size: 11px !important;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    color: var(--gray-600);
+    border-bottom: 1px solid var(--gray-200);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table-clean tbody td {
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+    color: var(--gray-700);
+    border-bottom: 1px solid var(--gray-200);
+    vertical-align: middle;
+    word-break: break-word;
+}
+
+.table-clean tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table-clean tbody tr:hover td {
+    background: var(--gray-50);
+}
+
+/* Counter */
+.counter {
+    font-weight: 500;
+    color: var(--gray-500);
+    width: 35px;
+}
+
+/* Company Name */
+.company-name {
+    font-weight: 500;
+    color: var(--gray-900);
+}
+
+/* Person Name */
+.person-name {
+    color: var(--gray-800);
+}
+
+/* Phone & Email */
+.phone-text, .email-text {
+    color: var(--gray-600);
+    font-size: 11.5px;
+}
+
+.email-text {
+    color: var(--primary-600);
+}
+
+/* Amount */
+.amount-badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    background: var(--primary-50);
+    color: var(--primary-700);
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Payment Method */
+.payment-badge {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    background: #ecfdf5;
+    color: #059669;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Transaction ID */
+.transaction-id {
+    font-family: monospace;
+    font-size: 11px;
+    background: var(--gray-100);
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    color: var(--gray-700);
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: nowrap;
+}
+
+.btn-icon {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.btn-icon i {
+    font-size: 13px;
+}
+
+.btn-edit {
+    background: var(--warning-500);
+    color: white;
+}
+
+.btn-edit:hover {
+    background: var(--warning-600);
+    transform: translateY(-1px);
+}
+
+.btn-delete {
+    background: var(--danger-500);
+    color: white;
+}
+
+.btn-delete:hover {
+    background: var(--danger-600);
+    transform: translateY(-1px);
+}
+
+.btn-save {
+    background: var(--success-500);
+    color: white;
+}
+
+.btn-save:hover {
+    background: var(--success-600);
+    transform: translateY(-1px);
+}
+
+.btn-cancel {
+    background: var(--gray-500);
+    color: white;
+}
+
+.btn-cancel:hover {
+    background: var(--gray-600);
+    transform: translateY(-1px);
+}
+
+/* Empty State */
+.empty-state {
+    padding: 3rem 1rem;
+    text-align: center;
+}
+
+.empty-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gray-100);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: var(--gray-400);
+    font-size: 1.75rem;
+}
+
+.empty-state h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.3rem;
+}
+
+.empty-state p {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    margin-bottom: 1rem;
+}
+
+/* DataTables Customization */
+.dataTables_wrapper {
+    padding: 0.8rem;
+}
+
+.dataTables_length,
+.dataTables_filter,
+.dataTables_info,
+.dataTables_paginate {
+    font-size: 11px !important;
+}
+
+.dataTables_length select,
+.dataTables_filter input {
+    height: 28px;
+    font-size: 11px !important;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--gray-300);
+    border-radius: 5px;
+}
+
+.dt-buttons {
+    margin-bottom: 0.8rem;
+}
+
+.dt-button {
+    padding: 0.3rem 0.8rem !important;
+    font-size: 11px !important;
+    background: white !important;
+    border: 1px solid var(--gray-300) !important;
+    border-radius: 5px !important;
+    color: var(--gray-700) !important;
+    margin-right: 0.3rem !important;
+}
+
+.dt-button:hover {
+    background: var(--primary-50) !important;
+    border-color: var(--primary-400) !important;
+    color: var(--primary-600) !important;
+}
+
+.dataTables_paginate .paginate_button {
+    padding: 0.2rem 0.6rem !important;
+    font-size: 11px !important;
+    border: 1px solid var(--gray-300) !important;
+    border-radius: 5px !important;
+    margin: 0 2px !important;
+}
+
+.dataTables_paginate .paginate_button.current {
+    background: var(--primary-600) !important;
+    border-color: var(--primary-600) !important;
+    color: white !important;
+}
+
+/* PDF Download Button */
+.pdf-download-btn {
+    background: var(--danger-500);
+    color: white;
+    border: none;
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: 1rem;
+}
+
+.pdf-download-btn:hover {
+    background: var(--danger-600);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.pdf-download-btn i {
+    font-size: 1rem;
+}
+
+.btn-add-row {
+    background: var(--success-500);
+    color: white;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-right: 8px;
+}
+
+.btn-add-row:hover {
+    background: var(--success-600);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Edit inputs */
+.edit-input {
+    width: 100%;
+    padding: 4px 6px;
+    font-size: 11px;
+    border: 1px solid var(--gray-300);
+    border-radius: 4px;
+    background: white;
+}
+
+.edit-input:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .calls-container {
+        padding: 0.5rem;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.spinner-border-sm {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 0.2em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+</style>
+{% endblock custom_css %}
+
+{% block content %}
+<div class="calls-container">
+    <!-- Hidden input for title ID -->
+    <input type="hidden" id="titleId" value="{{ title.id }}">
+    
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-left">
+            <a href="{% url 'admin_meeting_call' %}" class="btn-back">
+                <i class="bi bi-arrow-left"></i>
+                Back
+            </a>
+            <div class="header-icon">
+                <i class="bi bi-telephone"></i>
+            </div>
+            <div class="header-text">
+                <h1>{{ title.title }}</h1>
+                <p>Manage all meeting registrations</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="totalCalls">{{ meeting_calls|length }}</h3>
+                <p>Total Calls</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fa">&#x09F3;</i>
+            </div>
+            <div class="stat-content">
+                <h3 id="totalAmount">{{ total_amount|floatformat:2|default:'0.00' }}</h3>
+                <p>Total Amount</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-credit-card"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="totalPayments">{{ meeting_calls|length }}</h3>
+                <p>Payments</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-person-badge"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="totalParticipants">{{ total_persons|default:'0' }}</h3>
+                <p>Participants</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert-modern">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>{{ message }}</span>
+            <button type="button" onclick="this.parentElement.remove()">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Main Card -->
+    <div class="main-card">
+        <div class="card-header">
+            <h5>
+                <i class="bi bi-list-ul"></i>
+                Call Registrations
+            </h5>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <button class="btn-add-row" onclick="addNewRow()" title="Add New Row">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+                <span class="header-badge" id="entriesCount">{{ meeting_calls|length }} entries</span>
+                {% if meeting_calls %}
+                <button id="downloadPdfBtn" class="pdf-download-btn">
+                    <i class="bi bi-file-pdf"></i>
+                    Download PDF
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            {% if meeting_calls %}
+            <table id="callsTable" class="table-clean">
+               <thead>
+                     <tr>
+                        <th>#</th>
+                        <th>Company</th>
+                        <th>Person Name</th>
+                        <th>Persons</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Amount (৳)</th>
+                        <th>Payment</th>
+                        <th>Trx ID</th>
+                        <th>Payout Numbers</th>
+                        <th>Screenshot</th>
+                        <th>Remark</th>
+                        <th>Signature</th>
+                        <th>Actions</th>
+                     </tr>
+                </thead>
+                <tbody>
+                    {% for call in meeting_calls %}
+                    <tr data-id="{{ call.id }}" class="saved-row">
+                        <td class="counter">{{ forloop.counter }}</td>
+                        <td><span class="company-name" data-field="company_name">{{ call.company_name|default:"—" }}</span></td>
+                        <td><span class="person-name" data-field="name">{{ call.name|default:"—" }}</span></td>
+                        <td><span data-field="no_of_person">{{ call.no_of_person|default:"" }}</span></td>
+                        <td><span class="phone-text" data-field="phone">{{ call.phone|default:"—" }}</span></td>
+                        <td><span class="email-text" data-field="email">{{ call.email|default:"—" }}</span></td>
+                        <td><span class="amount-badge" data-field="amount">৳ {{ call.amount|floatformat:2|default:"" }}</span></td>
+                        <td><span class="payment-badge" data-field="payment_method">{{ call.payment_method|default:"—" }}</span></td>
+                        <td><span class="transaction-id" data-field="transection_id">{{ call.transection_id|default:"—" }}</span></td>
+                        <td><span class="transaction-id" data-field="payout_number">{{ call.payout_number|default:"—" }}</span></td>
+                        <td>
+                            {% if call.screenshot %}
+                                <img src="{{ call.screenshot.url }}" alt="Screenshot" style="width:50px; height:auto; border-radius:4px;">
+                            {% else %}
+                                — 
+                            {% endif %}
+                        </td>
+                        <td><span class="remark-field" data-field="remark">{{ call.remark|default:"" }}</span></td>
+                        <td><span class="signature-field" data-field="signature">{{ call.signature|default:"" }}</span></td>
+                        <td>
+                            <div class="action-buttons">
+
+                                <button class="btn-icon btn-delete" onclick="deleteRowFromDb(this)" title="Delete Row">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+             </table>
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-telephone"></i>
+                </div>
+                <h4>No Call Registrations</h4>
+                <p>Click the + button to add new registrations.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+<!-- DataTables -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- Buttons -->
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+
+<!-- Export dependencies -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+<script>
+const TITLE_ID = document.getElementById('titleId').value;
+let table = null;
+
+// Get CSRF token
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Show notification
+function showNotification(message, type = 'success') {
+    const icon = type === 'success' ? 'check-circle-fill' : 
+                 type === 'error' ? 'exclamation-triangle-fill' : 
+                 type === 'warning' ? 'exclamation-triangle' : 'info-circle-fill';
+    
+    const bgColor = type === 'success' ? '#ecfdf5' : 
+                    type === 'error' ? '#fef2f2' : 
+                    type === 'warning' ? '#fffbeb' : '#eff6ff';
+    
+    const borderColor = type === 'success' ? '#bbf7d0' : 
+                        type === 'error' ? '#fee2e2' : 
+                        type === 'warning' ? '#fde68a' : '#bfdbfe';
+    
+    const textColor = type === 'success' ? '#166534' : 
+                      type === 'error' ? '#991b1b' : 
+                      type === 'warning' ? '#92400e' : '#1e40af';
+    
+    const alertHtml = `
+        <div class="alert-modern" style="animation: slideIn 0.3s ease; background: ${bgColor}; border-color: ${borderColor}; color: ${textColor}; margin-bottom: 1rem;">
+            <i class="bi bi-${icon}" style="color: ${textColor}"></i>
+            <span>${message}</span>
+            <button type="button" onclick="this.parentElement.remove()" style="color: ${textColor}">
+                <i class="bi bi-x"></i>
+            </button>
+        </div>
+    `;
+    
+    $('.calls-container').prepend(alertHtml);
+    
+    setTimeout(() => {
+        $('.alert-modern').first().fadeOut(300, function() {
+            $(this).remove();
+        });
+    }, 3000);
+}
+
+// Update statistics
+function updateStats() {
+    if (!table) return;
+    
+    const data = table.rows().data();
+    let totalAmount = 0;
+    let totalPersons = 0;
+    
+    for (let i = 0; i < data.length; i++) {
+        const row = data[i];
+        
+        // Extract amount
+        let amountStr = row[6];
+        if (typeof amountStr === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = amountStr;
+            amountStr = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        const amountMatch = amountStr.match(/৳\s*([0-9,]+\.?[0-9]*)/);
+        if (amountMatch) {
+            totalAmount += parseFloat(amountMatch[1].replace(/,/g, '')) || 0;
+        }
+        
+        // Extract persons
+        let personsStr = row[3];
+        if (typeof personsStr === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = personsStr;
+            personsStr = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        const personsMatch = personsStr.match(/\d+/);
+        totalPersons += parseInt(personsMatch ? personsMatch[0] : '1') || 1;
+    }
+    
+    $('#totalCalls').text(data.length);
+    $('#totalAmount').text(totalAmount.toFixed(2));
+    $('#totalPayments').text(data.length);
+    $('#totalParticipants').text(totalPersons);
+    $('#entriesCount').text(data.length + ' entries');
+}
+
+function generatePDF() {
+    if (!table) {
+        showNotification('Table not initialized', 'error');
+        return;
+    }
+    
+    const title = $('.header-text h1').text().trim() || 'Iftar Party 2026';
+    const reportDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    
+    // Get ALL data from DataTable (including all pages)
+    const allData = table.rows().data();
+    
+    // Calculate totals from ALL data
+    let totalAmount = 0;
+    let totalPersons = 0;
+    
+    // Prepare table data from ALL rows
+    const tableData = [];
+    for (let i = 0; i < allData.length; i++) {
+        const row = allData[i];
+        const rowData = [];
+        
+        // SL No (index 0)
+        rowData.push(row[0]);
+        
+        // Company (index 1) - extract text without HTML
+        let companyText = row[1];
+        if (typeof companyText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = companyText;
+            companyText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(companyText.trim() || '');
+        
+        // Person Name (index 2)
+        let personText = row[2];
+        if (typeof personText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = personText;
+            personText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(personText.trim() || '');
+        
+        // Persons (index 3)
+        let personsText = row[3];
+        if (typeof personsText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = personsText;
+            personsText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        const personsMatch = personsText.match(/\d+/);
+        const personsCount = parseInt(personsMatch ? personsMatch[0] : '') || '';
+        totalPersons += personsCount;
+        rowData.push(personsCount.toString());
+        
+        // Phone (index 4)
+        let phoneText = row[4];
+        if (typeof phoneText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = phoneText;
+            phoneText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(phoneText.trim() || '');
+        
+        // Email (index 5)
+        let emailText = row[5];
+        if (typeof emailText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = emailText;
+            emailText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(emailText.trim() || '');
+        
+        // Amount (index 6)
+        let amountText = row[6];
+        if (typeof amountText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = amountText;
+            amountText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        const amountMatch = amountText.match(/৳\s*([0-9,]+\.?[0-9]*)/);
+        const amountValue = amountMatch ? parseFloat(amountMatch[1].replace(/,/g, '')) : 0;
+        totalAmount += amountValue;
+        rowData.push(amountValue.toFixed(2));
+        
+        // Payment Method (index 7)
+        let paymentText = row[7];
+        if (typeof paymentText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = paymentText;
+            paymentText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(paymentText.trim() || '');
+        
+        // Transaction ID (index 8)
+        let trxText = row[8];
+        if (typeof trxText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = trxText;
+            trxText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(trxText.trim() || '');
+        
+        // Payout Number (index 9)
+        let payoutText = row[9];
+        if (typeof payoutText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = payoutText;
+            payoutText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(payoutText.trim() || '');
+        
+        // Screenshot (index 10) - Check if there's an image
+        let screenshotText = '';
+        if (typeof row[10] === 'string' && row[10].includes('<img')) {
+            screenshotText = '';
+        } else if (row[10] && row[10] !== '—') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = row[10];
+            screenshotText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(screenshotText);
+        
+        // Remark (index 11) - Keep empty instead of '—'
+        let remarkText = row[11];
+        if (typeof remarkText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = remarkText;
+            remarkText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(remarkText.trim() || '');  // Changed: empty string instead of '—'
+        
+        // Signature (index 12) - Keep empty instead of '—'
+        let signatureText = row[12];
+        if (typeof signatureText === 'string') {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = signatureText;
+            signatureText = tempDiv.textContent || tempDiv.innerText || '';
+        }
+        rowData.push(signatureText.trim() || '');  // Changed: empty string instead of '—'
+        
+        tableData.push(rowData);
+    }
+    
+    const totalCalls = allData.length;
+    
+    // Define headers for ALL columns (including Screenshot)
+    const headers = ["SL", "Company", "Person Name", "Persons", "Phone", "Email", "Amount (৳)", "Payment", "Trx ID", "Payout No", "Screenshot", "Remark", "Signature"];
+    
+    // Calculate column widths based on content
+    const columnWidths = [25, 35, 60, 30, 55, 70, 35, 30, 45, 50, 55, 70, 65];
+    
+    const docDefinition = {
+        pageOrientation: 'landscape',
+        pageSize: 'A4',
+        pageMargins: [40, 40, 40, 40],
+        content: [
+            // TOP HEADER
+            {
+                columns: [
+                    {
+                        stack: [
+                            { text: 'SISPAB', fontSize: 14, bold: true, color: '#1e293b' },
+                            { text: 'SMS & Information Service Providers\nAssociation of Bangladesh', fontSize: 5, color: '#64748b' }
+                        ], 
+                        width: 180
+                    },
+                    {
+                        stack: [
+                            { text: title, fontSize: 16, bold: true, alignment: 'center', color: '#1e293b' },
+                            { text: 'REGISTRATION REPORT', fontSize: 9, alignment: 'center', color: '#4f46e5', characterSpacing: 1, margin: [0, 2, 0, 0] }
+                        ], 
+                        width: '*'
+                    },
+                    { 
+                        text: `Generated: ${reportDate}`, 
+                        fontSize: 8, 
+                        color: '#94a3b8', 
+                        alignment: 'right', 
+                        width: 150 
+                    }
+                ],
+                margin: [0, 0, 0, 20]
+            },
+            
+            // DECORATIVE LINE
+            { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 780, y2: 0, lineWidth: 1, lineColor: '#e2e8f0' }], margin: [0, 0, 0, 15] },
+            
+            // SUMMARY SECTION
+            {
+                columns: [
+                    {
+                        stack: [
+                            { text: 'TOTAL CALLS', fontSize: 8, color: '#64748b', characterSpacing: 1 },
+                            { text: totalCalls.toString(), fontSize: 14, bold: true, color: '#1e293b', margin: [0, 2, 0, 0] }
+                        ], 
+                        width: '*', 
+                        alignment: 'center'
+                    },
+                    {
+                        stack: [
+                            { text: 'TOTAL AMOUNT', fontSize: 8, color: '#64748b', characterSpacing: 1 },
+                            { text: `৳ ${totalAmount.toFixed(2)}`, fontSize: 14, bold: true, color: '#10b981', margin: [0, 2, 0, 0] }
+                        ], 
+                        width: '*', 
+                        alignment: 'center'
+                    },
+                    {
+                        stack: [
+                            { text: 'PARTICIPANTS', fontSize: 8, color: '#64748b', characterSpacing: 1 },
+                            { text: totalPersons.toString(), fontSize: 14, bold: true, color: '#f59e0b', margin: [0, 2, 0, 0] }
+                        ], 
+                        width: '*', 
+                        alignment: 'center'
+                    },
+                    {
+                        stack: [
+                            { text: 'PAYMENTS', fontSize: 8, color: '#64748b', characterSpacing: 1 },
+                            { text: totalCalls.toString(), fontSize: 14, bold: true, color: '#6366f1', margin: [0, 2, 0, 0] }
+                        ], 
+                        width: '*', 
+                        alignment: 'center'
+                    }
+                ],
+                margin: [0, 0, 0, 20]
+            },
+            
+            // DECORATIVE LINE
+            { canvas: [{ type: 'line', x1: 0, y1: 0, x2: 780, y2: 0, lineWidth: 0.5, lineColor: '#e2e8f0' }], margin: [0, 0, 0, 15] },
+            
+            // TABLE TITLE
+            { text: 'DETAILED REGISTRATION LIST', fontSize: 11, bold: true, margin: [0, 0, 0, 10], color: '#1e293b' },
+            
+            // MAIN TABLE
+            {
+                margin: [0, 5, 0, 0],
+                table: {
+                    headerRows: 1,
+                    widths: columnWidths,
+                    body: [
+                        headers.map(h => ({ text: h, style: 'tableHeader' })),
+                        ...tableData.map(row => row.map(cell => ({ text: cell || '', style: 'tableCell' })))  // Changed: empty string for empty cells
+                    ]
+                },
+                layout: {
+                    hLineWidth: (i, node) => {
+                        return (i === 0 || i === node.table.body.length) ? 0.5 : 0.3;
+                    },
+                    vLineWidth: () => 0.3,
+                    hLineColor: () => '#e2e8f0',
+                    vLineColor: () => '#e2e8f0',
+                    paddingLeft: () => 5,
+                    paddingRight: () => 5,
+                    paddingTop: () => 4,
+                    paddingBottom: () => 4
+                }
+            }
+        ],
+        styles: {
+            tableHeader: {
+                fillColor: '#1e293b',
+                color: '#ffffff',
+                fontSize: 7.5,
+                bold: true,
+                alignment: 'center',
+                margin: [0, 5, 0, 5]
+            },
+            tableCell: {
+                fontSize: 7.5,
+                color: '#334155',
+                alignment: 'left',
+                margin: [0, 3, 0, 3]
+            }
+        },
+        footer: (currentPage, pageCount) => ({
+            columns: [
+                { text: `Report generated on ${new Date().toLocaleString()}`, fontSize: 6, color: '#94a3b8', alignment: 'left' },
+                { text: `Page ${currentPage} of ${pageCount}`, fontSize: 7, color: '#64748b', alignment: 'right' }
+            ],
+            margin: [40, 10, 40, 0]
+        }),
+        defaultStyle: {
+            font: 'Roboto'
+        }
+    };
+    
+    pdfMake.createPdf(docDefinition).download(`${title}_Registration_Report_${reportDate.replace(/\s/g, '_')}.pdf`);
+}
+
+
+// Save new row to database
+function saveNewRowToDb(rowElement, rowData) {
+    const saveBtn = $(rowElement).find('.btn-save');
+    const originalText = saveBtn.html();
+    saveBtn.html('<span class="spinner-border spinner-border-sm"></span>').prop('disabled', true);
+    
+    fetch(`/api/save-meeting-call/${TITLE_ID}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(rowData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const cells = $(rowElement).find('td');
+            
+            $(rowElement).attr('data-id', data.id);
+            $(rowElement).removeClass('new-row').addClass('saved-row');
+            
+            updateCellDisplay(cells, data.row_data);
+            
+            // Add action buttons
+            $(cells[13]).html(`
+                <div class="action-buttons">
+                    <button class="btn-icon btn-delete" onclick="deleteRowFromDb(this)" title="Delete Row">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            `);
+            
+            updateStats();
+            showNotification(data.message, 'success');
+        } else {
+            showNotification(data.message, 'error');
+            saveBtn.html(originalText).prop('disabled', false);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Failed to save row', 'error');
+        saveBtn.html(originalText).prop('disabled', false);
+    });
+}
+
+// Update cell display
+function updateCellDisplay(cells, rowData) {
+    $(cells[1]).html(`<span class="company-name" data-field="company_name">${escapeHtml(rowData.company_name) || '—'}</span>`);
+    $(cells[2]).html(`<span class="person-name" data-field="name">${escapeHtml(rowData.person_name) || '—'}</span>`);
+    $(cells[3]).html(`<span data-field="no_of_person">${rowData.persons || '1'}</span>`);
+    $(cells[4]).html(`<span class="phone-text" data-field="phone">${escapeHtml(rowData.phone) || '—'}</span>`);
+    $(cells[5]).html(`<span class="email-text" data-field="email">${escapeHtml(rowData.email) || '—'}</span>`);
+    
+    const amount = parseFloat(rowData.amount) || 0;
+    $(cells[6]).html(`<span class="amount-badge" data-field="amount">৳ ${amount.toFixed(2)}</span>`);
+    
+    $(cells[7]).html(`<span class="payment-badge" data-field="payment_method">${escapeHtml(rowData.payment_method) || '—'}</span>`);
+    $(cells[8]).html(`<span class="transaction-id" data-field="transection_id">${escapeHtml(rowData.transaction_id) || '—'}</span>`);
+    $(cells[9]).html(`<span class="transaction-id" data-field="payout_number">${escapeHtml(rowData.payout_number) || '—'}</span>`);
+    $(cells[11]).html(`<span class="remark-field" data-field="remark">${escapeHtml(rowData.remark) || ''}</span>`);
+    $(cells[12]).html(`<span class="signature-field" data-field="signature">${escapeHtml(rowData.signature) || ''}</span>`);
+}
+
+// Delete row from database
+function deleteRowFromDb(button) {
+    const row = $(button).closest('tr');
+    const rowId = row.attr('data-id');
+    
+    if (!rowId) {
+        deleteNewRow(button);
+        return;
+    }
+    
+    if (confirm('Are you sure you want to delete this row permanently?')) {
+        $(button).html('<span class="spinner-border spinner-border-sm"></span>').prop('disabled', true);
+        
+        fetch(`/api/delete-meeting-call/${TITLE_ID}/${rowId}/`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                table.row(row).remove().draw(false);
+                updateRowNumbers();
+                updateStats();
+                showNotification(data.message, 'success');
+            } else {
+                showNotification(data.message, 'error');
+                $(button).html('<i class="bi bi-trash"></i>').prop('disabled', false);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Failed to delete row', 'error');
+            $(button).html('<i class="bi bi-trash"></i>').prop('disabled', false);
+        });
+    }
+}
+
+// Add new row
+function addNewRow() {
+    const rowCount = table ? table.rows().count() : 0;
+    const newRowNumber = rowCount + 1;
+    
+    const newRow = [
+        newRowNumber,
+        '<span class="company-name" contenteditable="true" style="min-width:100px; display:inline-block;"></span>',
+        '<span class="person-name" contenteditable="true" style="min-width:100px; display:inline-block;"></span>',
+        '<span contenteditable="true"></span>',
+        '<span class="phone-text" contenteditable="true"></span>',
+        '<span class="email-text" contenteditable="true"></span>',
+        '<span class="amount-badge" contenteditable="true"></span>',
+        '<span class="payment-badge" contenteditable="true"></span>',
+        '<span class="transaction-id" contenteditable="true"></span>',
+        '<span class="transaction-id" contenteditable="true"></span>',
+        '<span>—</span>',
+        '<span class="remark-field" contenteditable="true"></span>',
+        '<span class="signature-field" contenteditable="true"></span>',
+        '<div class="action-buttons"><button class="btn-icon btn-save" onclick="saveNewRow(this)" title="Save Row"><i class="bi bi-check-lg"></i></button><button class="btn-icon btn-cancel" onclick="deleteNewRow(this)" title="Cancel"><i class="bi bi-x-lg"></i></button></div>'
+    ];
+    
+    if (table) {
+        table.row.add(newRow).draw(false);
+        setTimeout(() => {
+            const lastRow = table.row(table.rows().count() - 1).node();
+            $(lastRow).addClass('new-row');
+            updateStats();
+        }, 100);
+    }
+}
+
+// Save new row
+function saveNewRow(button) {
+    const row = $(button).closest('tr');
+    const cells = row.find('td');
+    
+    const rowData = {
+        company_name: $(cells[1]).text().trim(),
+        person_name: $(cells[2]).text().trim(),
+        persons: $(cells[3]).text().trim() || '1',
+        phone: $(cells[4]).text().trim(),
+        email: $(cells[5]).text().trim(),
+        amount: $(cells[6]).text().trim().replace('৳', '').trim(),
+        payment_method: $(cells[7]).text().trim(),
+        transaction_id: $(cells[8]).text().trim(),
+        payout_number: $(cells[9]).text().trim(),
+        remark: $(cells[11]).text().trim(),
+        signature: $(cells[12]).text().trim()
+    };
+    
+    if (!rowData.company_name || rowData.company_name === '' || 
+        !rowData.person_name || rowData.person_name === '') {
+        showNotification('Company Name and Person Name are required!', 'warning');
+        return;
+    }
+    
+    saveNewRowToDb(row, rowData);
+}
+
+// Delete new row
+function deleteNewRow(button) {
+    const row = $(button).closest('tr');
+    
+    if (confirm('Are you sure you want to remove this row?')) {
+        table.row(row).remove().draw(false);
+        updateRowNumbers();
+        updateStats();
+        showNotification('Row removed', 'success');
+    }
+}
+
+// Update row numbers
+function updateRowNumbers() {
+    table.rows().every(function(rowIdx) {
+        const rowNode = this.node();
+        $(rowNode).find('td:first').text(rowIdx + 1);
+    });
+}
+
+// Escape HTML
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Initialize on document ready
+$(document).ready(function() {
+    // Initialize DataTable
+    if ($('#callsTable').length) {
+        table = $('#callsTable').DataTable({
+            dom: '<"row"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6"f>>' +
+                 '<"row"<"col-sm-12"tr>>' +
+                 '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+            buttons: [
+                {
+                    extend: 'copyHtml5',
+                    text: '<i class="bi bi-files"></i> Copy',
+                    className: 'dt-button',
+                    exportOptions: {
+                        columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]
+                    }
+                },
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="bi bi-file-excel"></i> Excel',
+                    className: 'dt-button',
+                    exportOptions: {
+                        columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]
+                    }
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="bi bi-file-pdf"></i> PDF',
+                    className: 'dt-button',
+                    orientation: 'landscape',
+                    pageSize: 'A4',
+                    title: $('.header-text h1').text().trim() || 'Meeting Call List',
+                    exportOptions: {
+                        columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]
+                    }
+                },
+                {
+                    extend: 'print',
+                    text: '<i class="bi bi-printer"></i> Print',
+                    className: 'dt-button',
+                    exportOptions: {
+                        columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]
+                    }
+                }
+            ],
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            order: [[0, 'asc']],
+            columnDefs: [
+                { orderable: false, targets: [11, 12, 13] }
+            ],
+            language: {
+                search: "Search:",
+                searchPlaceholder: "Search...",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                infoEmpty: "Showing 0 to 0 of 0 entries",
+                infoFiltered: "(filtered from _MAX_ total entries)",
+                zeroRecords: "No matching records found",
+                paginate: {
+                    first: '<i class="bi bi-chevron-double-left"></i>',
+                    last: '<i class="bi bi-chevron-double-right"></i>',
+                    next: '<i class="bi bi-chevron-right"></i>',
+                    previous: '<i class="bi bi-chevron-left"></i>'
+                }
+            }
+        });
+    }
+    
+    // PDF download functionality - NOW WITH ACTUAL GENERATION
+    $('#downloadPdfBtn').click(function() {
+        const btn = $(this);
+        const originalText = btn.html();
+        btn.html('<span class="spinner-border spinner-border-sm"></span> Generating PDF...').prop('disabled', true);
+        
+        // Call the PDF generation function
+        generatePDF();
+        
+        // Reset button after a short delay
+        setTimeout(() => {
+            btn.html(originalText).prop('disabled', false);
+        }, 2000);
+    });
+});
+</script>
+{% endblock content %}

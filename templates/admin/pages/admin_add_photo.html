@@ -1,0 +1,530 @@
+{% extends "admin/base/base.html" %}
+
+{% block custom_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ==========================================================================
+     MODERN ENTERPRISE DESIGN - Add Photos
+     ========================================================================== */
+  :root {
+    /* Brand Colors (Indigo) */
+    --brand-50: #eef2ff;
+    --brand-100: #e0e7ff;
+    --brand-500: #6366f1;
+    --brand-600: #4f46e5;
+    --brand-700: #4338ca;
+    
+    /* Slate Grays for UI */
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --slate-900: #0f172a;
+    
+    /* Semantic */
+    --success-bg: #f0fdf4;
+    --success-border: #bbf7d0;
+    --success-text: #166534;
+    --danger-text: #dc2626;
+
+    /* Effects */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+    
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--slate-50);
+    color: var(--slate-800);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ==========================================================================
+     Layout & Card
+     ========================================================================== */
+  .page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .form-card {
+    background: #ffffff;
+    max-width: 760px;
+    width: 100%;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--slate-200);
+    overflow: hidden;
+  }
+
+  /* ==========================================================================
+     Header Minimalist
+     ========================================================================== */
+  .form-header {
+    padding: 2rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--slate-100);
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .header-icon-wrapper {
+    width: 52px;
+    height: 52px;
+    background: var(--brand-50);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--brand-600);
+    font-size: 1.5rem;
+    border: 1px solid var(--brand-100);
+  }
+
+  .header-text h2 {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--slate-900);
+    letter-spacing: -0.025em;
+    margin-bottom: 0.25rem;
+  }
+
+  .header-text p {
+    font-size: 0.9rem;
+    color: var(--slate-500);
+  }
+
+  /* ==========================================================================
+     Alerts
+     ========================================================================== */
+  .alert-modern {
+    margin: 1.5rem 2rem 0;
+    padding: 1rem 1.25rem;
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: slideDown 0.3s ease-out;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .alert-modern i { color: var(--success-text); font-size: 1.25rem; }
+  .alert-modern span { flex: 1; color: var(--success-text); font-size: 0.9rem; font-weight: 500; }
+  .alert-modern button {
+    background: transparent; border: none; color: var(--success-text);
+    cursor: pointer; opacity: 0.7; transition: opacity 0.2s;
+  }
+  .alert-modern button:hover { opacity: 1; }
+
+  /* ==========================================================================
+     Form Body & Drag/Drop Zone
+     ========================================================================== */
+  .form-body {
+    padding: 2rem;
+  }
+
+  .upload-zone {
+    border: 2px dashed var(--slate-300);
+    border-radius: var(--radius-lg);
+    padding: 3rem 2rem;
+    text-align: center;
+    background: var(--slate-50);
+    transition: all 0.2s ease-in-out;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .upload-zone:hover, .upload-zone.dragover {
+    border-color: var(--brand-500);
+    background: var(--brand-50);
+  }
+
+  .upload-zone i.main-icon {
+    font-size: 2.5rem;
+    color: var(--brand-500);
+    margin-bottom: 1rem;
+    display: inline-block;
+  }
+
+  .upload-zone h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--slate-800);
+    margin-bottom: 0.5rem;
+  }
+
+  .upload-zone h3 span { color: var(--brand-600); }
+  .upload-zone p { font-size: 0.875rem; color: var(--slate-500); }
+  
+  /* Hide actual input but keep it clickable via label/wrapper */
+  .file-input-hidden {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  /* ==========================================================================
+     Previews
+     ========================================================================== */
+  .preview-section {
+    margin-top: 2rem;
+    display: none; /* Hidden until files are added */
+  }
+
+  .preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--slate-700);
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 1rem;
+  }
+
+  .preview-item {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--slate-200);
+    animation: zoomIn 0.3s ease;
+  }
+
+  @keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+
+  .preview-item:hover img {
+    transform: scale(1.05);
+  }
+
+  .preview-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.2s;
+    display: flex;
+    align-items: flex-end;
+    padding: 0.5rem;
+  }
+
+  .preview-item:hover .preview-overlay { opacity: 1; }
+  
+  .file-size-badge {
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+
+  /* ==========================================================================
+     Footer & Buttons
+     ========================================================================== */
+  .form-footer {
+    padding: 1.25rem 2rem;
+    background: var(--slate-50);
+    border-top: 1px solid var(--slate-200);
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .btn {
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    transition: all 0.2s;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    font-family: var(--font-sans);
+  }
+
+  .btn-primary {
+    background: var(--brand-600);
+    color: #ffffff;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-primary:hover {
+    background: var(--brand-700);
+    box-shadow: var(--shadow-md);
+  }
+
+  .btn-secondary {
+    background: #ffffff;
+    color: var(--slate-700);
+    border-color: var(--slate-300);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-secondary:hover {
+    background: var(--slate-50);
+    border-color: var(--slate-400);
+  }
+
+  .btn-loading {
+    color: transparent !important;
+    pointer-events: none;
+    position: relative;
+  }
+
+  .btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 1.2rem;
+    height: 1.2rem;
+    top: calc(50% - 0.6rem);
+    left: calc(50% - 0.6rem);
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: #ffffff;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 640px) {
+    .form-header, .form-body, .form-footer { padding: 1.5rem; }
+    .form-footer { flex-direction: column-reverse; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+{% endblock custom_css %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="form-card">
+        
+        <div class="form-header">
+            <div class="header-icon-wrapper">
+                <i class="bi bi-images"></i>
+            </div>
+            <div class="header-text">
+                <h2>Add to Gallery</h2>
+                <p>Upload high-quality images to your album</p>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert-modern">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>{{ message }}</span>
+                <button type="button" onclick="this.parentElement.remove()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" id="photoForm">
+            {% csrf_token %}
+            
+            <div class="form-body">
+                
+                <div class="upload-zone" id="dropZone">
+                    <input 
+                        type="file" 
+                        name="images" 
+                        id="imageInput" 
+                        class="file-input-hidden" 
+                        accept="image/png, image/jpeg, image/gif" 
+                        multiple 
+                        required
+                    >
+                    <i class="bi bi-cloud-arrow-up main-icon"></i>
+                    <h3><span>Click to upload</span> or drag and drop</h3>
+                    <p>SVG, PNG, JPG or GIF (Max 5MB per file)</p>
+                </div>
+
+                <div class="preview-section" id="previewSection">
+                    <div class="preview-header">
+                        <span>Selected Files</span>
+                        <span class="badge bg-light text-dark border" id="fileCountBadge">0 files</span>
+                    </div>
+                    <div class="preview-grid" id="previewContainer">
+                        </div>
+                </div>
+
+            </div>
+
+            <div class="form-footer">
+                <a href="{% url 'admin_photo_list' album.id %}" class="btn btn-secondary">
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="bi bi-upload"></i>
+                    Upload to Album
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const fileInput = document.getElementById('imageInput');
+    const dropZone = document.getElementById('dropZone');
+    const previewSection = document.getElementById('previewSection');
+    const previewContainer = document.getElementById('previewContainer');
+    const fileCountBadge = document.getElementById('fileCountBadge');
+    const maxFileSize = 5 * 1024 * 1024; // 5MB
+
+    // Format bytes to readable string
+    const formatBytes = (bytes) => {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    };
+
+    // Handle Drag & Drop Events
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.add('dragover'), false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => dropZone.classList.remove('dragover'), false);
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        fileInput.files = files; // Assign dragged files to hidden input
+        handleFiles(files);
+    }, false);
+
+    // Handle Click/Select Events
+    fileInput.addEventListener('change', function() {
+        handleFiles(this.files);
+    });
+
+    // Core function to process and display files
+    function handleFiles(files) {
+        previewContainer.innerHTML = '';
+        let validFilesCount = 0;
+
+        if (files.length === 0) {
+            previewSection.style.display = 'none';
+            return;
+        }
+
+        Array.from(files).forEach((file) => {
+            if (!file.type.startsWith('image/')) {
+                alert(`"${file.name}" is not a valid image format.`);
+                return;
+            }
+            if (file.size > maxFileSize) {
+                alert(`"${file.name}" exceeds the 5MB limit.`);
+                return;
+            }
+
+            validFilesCount++;
+            
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (e) => {
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+                
+                item.innerHTML = `
+                    <img src="${e.target.result}" alt="Preview">
+                    <div class="preview-overlay">
+                        <span class="file-size-badge">${formatBytes(file.size)}</span>
+                    </div>
+                `;
+                previewContainer.appendChild(item);
+            };
+        });
+
+        if (validFilesCount > 0) {
+            previewSection.style.display = 'block';
+            fileCountBadge.textContent = `${validFilesCount} file${validFilesCount !== 1 ? 's' : ''}`;
+        } else {
+            previewSection.style.display = 'none';
+            fileInput.value = ''; // Reset if all files were invalid
+        }
+    }
+
+    // Form Submission Loading State
+    document.getElementById('photoForm').addEventListener('submit', function() {
+        if (fileInput.files.length > 0) {
+            const btn = document.getElementById('submitBtn');
+            btn.classList.add('btn-loading');
+        }
+    });
+
+    // Auto dismiss alerts smoothly
+    setTimeout(() => {
+        document.querySelectorAll('.alert-modern').forEach(alert => {
+            alert.style.opacity = '0';
+            alert.style.transform = 'translateY(-10px)';
+            alert.style.transition = 'all 0.3s ease-out';
+            setTimeout(() => alert.remove(), 300);
+        });
+    }, 5000);
+});
+</script>
+{% endblock content %}

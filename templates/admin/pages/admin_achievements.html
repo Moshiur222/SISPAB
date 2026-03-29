@@ -1,0 +1,783 @@
+{% extends "admin/base/base.html" %}
+
+{% block custom_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+<!-- Quill Rich Text Editor -->
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-soft: #eef2ff;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --slate-50: #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-600: #475569;
+    --slate-900: #0f172a;
+    --radius-lg: 12px;
+    --radius-xl: 18px;
+    --shadow-subtle: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    --shadow-elevated: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  }
+
+  body {
+    background-color: #fbfcfd;
+    font-family: 'Inter', sans-serif;
+    color: var(--slate-900);
+  }
+
+  .dashboard-wrapper {
+    max-width: 1300px;
+    margin: 2.5rem auto;
+    padding: 0 2rem;
+  }
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3rem;
+  }
+
+  .header-content h1 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(to right, var(--slate-900), var(--primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .metric-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--slate-200);
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .metric-icon {
+    width: 54px;
+    height: 54px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+  }
+
+  .metric-info .value { display: block; font-size: 1.5rem; font-weight: 700; }
+  .metric-info .label { color: var(--slate-600); font-size: 0.85rem; }
+
+  .content-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--slate-200);
+    box-shadow: var(--shadow-subtle);
+    overflow: hidden;
+  }
+
+  .table-toolbar {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--slate-100);
+    display: flex;
+    justify-content: space-between;
+    background: var(--slate-50);
+  }
+
+  .modern-table { width: 100%; border-collapse: collapse; }
+  .modern-table th {
+    padding: 1rem 1.5rem;
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--slate-600);
+  }
+  .modern-table td { padding: 1.25rem 1.5rem; border-top: 1px solid var(--slate-100); }
+
+  .cert-identity { display: flex; align-items: center; gap: 1rem; }
+  .cert-icon-box {
+    width: 44px; height: 44px;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .btn-base {
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .btn-primary-action { background: var(--primary); color: white; }
+  .btn-primary-action:hover { background: #4338ca; }
+
+  .icon-btn {
+    width: 36px; height: 36px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    background: var(--slate-50);
+    color: var(--slate-600);
+    border: 1px solid var(--slate-200);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .icon-btn:hover { background: var(--slate-200); }
+
+  .modal-modern {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0; top: 0; width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(6px);
+  }
+
+  .modal-modern.show { display: flex; align-items: center; justify-content: center; }
+
+  .modal-container {
+    background: white;
+    width: 100%;
+    max-height: 85vh;
+    max-width: 750px;
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    box-shadow: var(--shadow-elevated);
+    overflow-y: auto;
+  }
+
+  .form-group {
+    margin-bottom: 0rem;
+  }
+  .form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--slate-900);
+  }
+  .form-input {
+    width: 100%;
+    padding: 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--slate-200);
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+  .char-counter {
+    font-size: 0.75rem;
+    color: var(--slate-600);
+    text-align: right;
+    margin-top: 0.25rem;
+  }
+  .char-counter.warning { color: var(--warning); }
+  .char-counter.danger { color: var(--danger); }
+
+  /* Quill Editor Styles - COMPACT VERSION */
+  .quill-wrapper {
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .quill-wrapper:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+  #create_quill_editor, #edit_quill_editor {
+    height: 100px;  /* REDUCED from 180px to 100px */
+    background: white;
+  }
+  .ql-toolbar {
+    border: none !important;
+    border-bottom: 1px solid var(--slate-200) !important;
+    background: var(--slate-50);
+    padding: 6px 8px !important;  /* COMPACT toolbar padding */
+  }
+  .ql-container {
+    border: none !important;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;  /* SLIGHTLY smaller font */
+  }
+  .ql-editor {
+    min-height: 70px;  /* REDUCED min-height */
+    padding: 8px 12px !important;
+    font-size: 0.85rem;
+  }
+  .char-counter.quill-counter {
+    margin-top: 0.5rem;
+  }
+
+  /* Drag & Drop Styles - SMALLER VERSION */
+  .dropzone {
+    border: 2px dashed var(--slate-200);
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: var(--slate-50);
+    padding: 1rem 0.75rem;  /* REDUCED padding from default */
+  }
+  .dropzone.drag-over {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .dropzone i { 
+    font-size: 1.25rem;  /* SMALLER icon */
+    color: var(--slate-600); 
+    margin-bottom: 0.2rem; 
+    display: block; 
+  }
+  .dropzone p {
+    font-size: 0.75rem;  /* SMALLER text */
+    margin: 0.2rem 0;
+  }
+  .dropzone small {
+    font-size: 0.65rem;  /* SMALLER helper text */
+  }
+  .file-preview {
+    margin-top: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    background: var(--slate-50);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .file-preview-info { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+  .remove-file {
+    color: var(--danger);
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    padding: 0 0.4rem;
+  }
+  .hidden-input { display: none; }
+
+  /* Description preview in table */
+  .desc-preview {
+    max-width: 280px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--slate-600);
+  }
+  .desc-preview i { font-size: 0.75rem; margin-left: 0.25rem; }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  
+  /* Hidden textarea for form submission */
+  #create_description_hidden, #edit_description_hidden {
+    display: none;
+  }
+  
+  /* COMPACT spacing for form groups */
+  .form-group {
+    margin-bottom: 1rem;
+  }
+  .modal-container {
+    padding: 1.5rem;  /* Slightly reduced padding */
+  }
+  .modal-container h3 {
+    margin-bottom: 1.25rem;
+    font-size: 1.35rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+  <header class="page-header">
+    <div class="header-content">
+      <h1>Our Certifications</h1>
+      <p>Manage professional certifications and organizational milestones.</p>
+    </div>
+    <button onclick="openUploadModal()" class="btn-base btn-primary-action">
+      <i class="bi bi-plus-circle-fill"></i> Add Achievement
+    </button>
+  </header>
+
+  <section class="metrics-grid">
+    <div class="metric-card">
+      <div class="metric-icon"><i class="bi bi-patch-check"></i></div>
+      <div class="metric-info">
+        <span class="value">{{ certifications|length }}</span>
+        <span class="label">Total Records</span>
+      </div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background: #ecfdf5; color: var(--success);"><i class="bi bi-file-earmark-pdf"></i></div>
+      <div class="metric-info"><span class="value">Verified</span><span class="label">Status</span></div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-icon" style="background: #fffbeb; color: var(--warning);"><i class="bi bi-lightning-charge"></i></div>
+      <div class="metric-info"><span class="value">Active</span><span class="label">Visibility</span></div>
+    </div>
+  </section>
+
+  <div class="content-card">
+    <div class="table-toolbar">
+      <h2 style="font-size: 1.1rem; font-weight: 700; margin: 0;">Record List</h2>
+    </div>
+
+    <table class="modern-table">
+      <thead>
+           
+          <th>Certification Name</th>
+          <th>Description</th>
+          <th>Date</th>
+          <th style="text-align: right;">Action</th>
+           
+      </thead>
+      <tbody>
+        {% for cert in certifications %}
+        <tr>
+           <td>
+            <div class="cert-identity">
+              <div class="cert-icon-box">
+                {% if cert.file.url|lower|slice:"-3:" == "pdf" %}
+                  <i class="bi bi-file-pdf" style="color: var(--danger);"></i>
+                {% else %}
+                  <i class="bi bi-image" style="color: var(--primary);"></i>
+                {% endif %}
+              </div>
+              <span class="cert-title" id="title-{{ cert.id }}">{{ cert.title|truncatechars:55 }}</span>
+            </div>
+           </td>
+           <td>
+            <div class="desc-preview" id="desc-preview-{{ cert.id }}" data-full-desc="{{ cert.description|escape }}">
+              {{ cert.description|striptags|truncatechars:60|default:"—" }}
+              {% if cert.description|striptags|length > 60 %}<i class="bi bi-three-dots"></i>{% endif %}
+            </div>
+           </td>
+           <td>{{ cert.created_at|date:"M d, Y" }}</td>
+           <td>
+            <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+              <button onclick="openEditModal('{{ cert.id }}')" class="icon-btn">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this record?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="cert_id" value="{{ cert.id }}">
+                <button type="submit" class="icon-btn" style="color: var(--danger);"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+           </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add Modal -->
+<div id="uploadModal" class="modal-modern">
+  <div class="modal-container">
+    <h3>Add New Achievement</h3>
+    <form id="createForm" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create">
+      
+      <div class="form-group">
+        <label>Title <span style="color: var(--danger);">*</span> <span style="font-weight: normal;">(max 60 characters)</span></label>
+        <input type="text" name="title" id="create_title" class="form-input" placeholder="Enter certification title" maxlength="60" required>
+        <div class="char-counter" id="create_title_counter">0 / 60</div>
+      </div>
+
+      <div class="form-group">
+        <label>Description <span style="font-weight: normal;">(max 500 characters)</span></label>
+        <!-- Quill Editor Container - COMPACT SIZE -->
+        <div class="quill-wrapper">
+          <div id="create_quill_editor"></div>
+        </div>
+        <div class="char-counter quill-counter" id="create_desc_counter">0 / 500</div>
+        <textarea name="description" id="create_description_hidden" style="display:none;"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>File <span style="color: var(--danger);">*</span> <span style="font-weight: normal;">(Image)</span></label>
+        <div id="create_dropzone" class="dropzone" onclick="document.getElementById('create_file_input').click()">
+          <i class="bi bi-cloud-upload"></i>
+          <p>Drag & drop file here or click to browse</p>
+          <small>Supports: JPG, PNG (Max 10MB)</small>
+        </div>
+        <input type="file" name="file" id="create_file_input" class="hidden-input" accept=".jpg,.jpeg,.png" required>
+        <div id="create_file_preview" class="file-preview" style="display: none;">
+          <div class="file-preview-info">
+            <i class="bi bi-file-earmark"></i>
+            <span id="create_file_name"></span>
+          </div>
+          <button type="button" class="remove-file" onclick="clearCreateFile()">×</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" onclick="closeUploadModal()" class="btn-base" style="background: var(--slate-100);">Cancel</button>
+        <button type="submit" class="btn-base btn-primary-action">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal-modern">
+  <div class="modal-container">
+    <h3>Edit Achievement</h3>
+    <form id="editForm" method="POST" enctype="multipart/form-data">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="update">
+      <input type="hidden" name="cert_id" id="edit_cert_id">
+      
+      <div class="form-group">
+        <label>Title <span style="color: var(--danger);">*</span> <span style="font-weight: normal;">(max 60 characters)</span></label>
+        <input type="text" name="title" id="edit_title" class="form-input" maxlength="60" required>
+        <div class="char-counter" id="edit_title_counter">0 / 60</div>
+      </div>
+
+      <div class="form-group">
+        <label>Description <span style="font-weight: normal;">(max 500 characters)</span></label>
+        <!-- Quill Editor Container - COMPACT SIZE -->
+        <div class="quill-wrapper">
+          <div id="edit_quill_editor"></div>
+        </div>
+        <div class="char-counter quill-counter" id="edit_desc_counter">0 / 500</div>
+        <textarea name="description" id="edit_description_hidden" style="display:none;"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>New File (Optional)</label>
+        <div id="edit_dropzone" class="dropzone" onclick="document.getElementById('edit_file_input').click()">
+          <i class="bi bi-cloud-upload"></i>
+          <p>Drag & drop new file or click to replace</p>
+          <small>Leave empty to keep existing file</small>
+        </div>
+        <input type="file" name="file" id="edit_file_input" class="hidden-input" accept=".jpg,.jpeg,.png">
+        <div id="edit_file_preview" class="file-preview" style="display: none;">
+          <div class="file-preview-info">
+            <i class="bi bi-file-earmark"></i>
+            <span id="edit_file_name"></span>
+          </div>
+          <button type="button" class="remove-file" onclick="clearEditFile()">×</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" onclick="closeEditModal()" class="btn-base" style="background: var(--slate-100);">Cancel</button>
+        <button type="submit" class="btn-base btn-primary-action">Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Quill Editors
+  let createQuill, editQuill;
+  
+  // Helper to strip HTML tags for character count
+  function stripHtml(html) {
+    if (!html) return '';
+    const temp = document.createElement('div');
+    temp.innerHTML = html;
+    return temp.textContent || temp.innerText || '';
+  }
+  
+  // Update character counter from Quill content
+  function updateQuillCounter(quill, counterElem, maxLen) {
+    const text = stripHtml(quill.root.innerHTML);
+    const len = text.length;
+    counterElem.textContent = len + ' / ' + maxLen;
+    if (len >= maxLen) {
+      counterElem.classList.add('danger');
+      counterElem.classList.remove('warning');
+    } else if (len >= maxLen * 0.9) {
+      counterElem.classList.add('warning');
+      counterElem.classList.remove('danger');
+    } else {
+      counterElem.classList.remove('warning', 'danger');
+    }
+    return len;
+  }
+  
+  // Character counter for title input
+  function updateCharCounter(input, counterElem, maxLen) {
+    const len = input.value.length;
+    counterElem.textContent = len + ' / ' + maxLen;
+    if (len >= maxLen) {
+      counterElem.classList.add('danger');
+      counterElem.classList.remove('warning');
+    } else if (len >= maxLen * 0.9) {
+      counterElem.classList.add('warning');
+      counterElem.classList.remove('danger');
+    } else {
+      counterElem.classList.remove('warning', 'danger');
+    }
+  }
+  
+  // Initialize title character counters
+  function initTitleCounter(inputId, counterId, maxLen) {
+    const input = document.getElementById(inputId);
+    const counter = document.getElementById(counterId);
+    if (input && counter) {
+      input.addEventListener('input', () => updateCharCounter(input, counter, maxLen));
+      updateCharCounter(input, counter, maxLen);
+    }
+  }
+  
+  // Drag & Drop Setup
+  function setupDragDrop(dropzoneId, fileInputId, previewId, fileNameSpanId, clearFn) {
+    const dropzone = document.getElementById(dropzoneId);
+    const fileInput = document.getElementById(fileInputId);
+    const preview = document.getElementById(previewId);
+    const fileNameSpan = document.getElementById(fileNameSpanId);
+    
+    if (!dropzone || !fileInput) return;
+    
+    function preventDefaults(e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropzone.addEventListener(eventName, () => dropzone.classList.add('drag-over'), false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, () => dropzone.classList.remove('drag-over'), false);
+    });
+    
+    dropzone.addEventListener('drop', handleDrop, false);
+    fileInput.addEventListener('change', handleFileSelect);
+    
+    function handleDrop(e) {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      if (files.length) {
+        fileInput.files = files;
+        handleFileSelect();
+      }
+    }
+    
+    function handleFileSelect() {
+      if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+        const maxSize = 10 * 1024 * 1024;
+        
+        if (!validTypes.includes(file.type)) {
+          alert('Invalid file type. Please upload JPG or PNG files only.');
+          fileInput.value = '';
+          preview.style.display = 'none';
+          dropzone.style.display = 'block';
+          return;
+        }
+        
+        if (file.size > maxSize) {
+          alert('File size exceeds 10MB limit.');
+          fileInput.value = '';
+          preview.style.display = 'none';
+          dropzone.style.display = 'block';
+          return;
+        }
+        
+        fileNameSpan.textContent = file.name;
+        preview.style.display = 'flex';
+        dropzone.style.display = 'none';
+      }
+    }
+    
+    window[clearFn] = function() {
+      fileInput.value = '';
+      preview.style.display = 'none';
+      dropzone.style.display = 'block';
+    };
+  }
+  
+  // Modal functions
+  function openUploadModal() { 
+    document.getElementById('uploadModal').classList.add('show');
+    // Reset form
+    document.getElementById('createForm').reset();
+    document.getElementById('create_file_preview').style.display = 'none';
+    document.getElementById('create_dropzone').style.display = 'block';
+    
+    // Clear Quill content
+    if (createQuill) {
+      createQuill.root.innerHTML = '';
+      updateQuillCounter(createQuill, document.getElementById('create_desc_counter'), 500);
+    }
+    
+    const titleInput = document.getElementById('create_title');
+    if (titleInput) updateCharCounter(titleInput, document.getElementById('create_title_counter'), 60);
+  }
+  
+  function closeUploadModal() { 
+    document.getElementById('uploadModal').classList.remove('show');
+  }
+  
+  function openEditModal(id) {
+    const titleElem = document.getElementById('title-' + id);
+    const title = titleElem ? titleElem.innerText.trim() : '';
+    const fullDescElem = document.getElementById('desc-preview-' + id);
+    let desc = fullDescElem ? fullDescElem.getAttribute('data-full-desc') : '';
+    
+    document.getElementById('edit_cert_id').value = id;
+    document.getElementById('edit_title').value = title;
+    
+    // Set Quill content
+    if (editQuill) {
+      editQuill.root.innerHTML = desc || '';
+      updateQuillCounter(editQuill, document.getElementById('edit_desc_counter'), 500);
+    }
+    
+    updateCharCounter(document.getElementById('edit_title'), document.getElementById('edit_title_counter'), 60);
+    
+    // Reset file section
+    document.getElementById('edit_file_input').value = '';
+    document.getElementById('edit_file_preview').style.display = 'none';
+    document.getElementById('edit_dropzone').style.display = 'block';
+    
+    document.getElementById('editModal').classList.add('show');
+  }
+  
+  function closeEditModal() { 
+    document.getElementById('editModal').classList.remove('show');
+  }
+  
+  function clearCreateFile() {
+    document.getElementById('create_file_input').value = '';
+    document.getElementById('create_file_preview').style.display = 'none';
+    document.getElementById('create_dropzone').style.display = 'block';
+  }
+  
+  function clearEditFile() {
+    document.getElementById('edit_file_input').value = '';
+    document.getElementById('edit_file_preview').style.display = 'none';
+    document.getElementById('edit_dropzone').style.display = 'block';
+  }
+  
+  // Initialize everything on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Quill editors with compact configuration
+    createQuill = new Quill('#create_quill_editor', {
+      theme: 'snow',
+      placeholder: 'Enter description...',
+      modules: {
+        toolbar: [
+          ['bold', 'italic', 'underline'],
+          [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+          ['link', 'clean']
+        ]
+      }
+    });
+    
+    editQuill = new Quill('#edit_quill_editor', {
+      theme: 'snow',
+      placeholder: 'Enter description...',
+      modules: {
+        toolbar: [
+          ['bold', 'italic', 'underline'],
+          [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+          ['link', 'clean']
+        ]
+      }
+    });
+    
+    // Set up character counters for Quill
+    const createCounter = document.getElementById('create_desc_counter');
+    const editCounter = document.getElementById('edit_desc_counter');
+    
+    createQuill.on('text-change', function() {
+      updateQuillCounter(createQuill, createCounter, 500);
+    });
+    
+    editQuill.on('text-change', function() {
+      updateQuillCounter(editQuill, editCounter, 500);
+    });
+    
+    updateQuillCounter(createQuill, createCounter, 500);
+    updateQuillCounter(editQuill, editCounter, 500);
+    
+    // Title counters
+    initTitleCounter('create_title', 'create_title_counter', 60);
+    initTitleCounter('edit_title', 'edit_title_counter', 60);
+    
+    // Drag & Drop
+    setupDragDrop('create_dropzone', 'create_file_input', 'create_file_preview', 'create_file_name', 'clearCreateFile');
+    setupDragDrop('edit_dropzone', 'edit_file_input', 'edit_file_preview', 'edit_file_name', 'clearEditFile');
+    
+    // Form submit handlers - sync Quill content to hidden textarea
+    const createForm = document.getElementById('createForm');
+    const editForm = document.getElementById('editForm');
+    const createHidden = document.getElementById('create_description_hidden');
+    const editHidden = document.getElementById('edit_description_hidden');
+    
+    createForm.addEventListener('submit', function(e) {
+      createHidden.value = createQuill.root.innerHTML;
+      // Validate character limit
+      const textLen = stripHtml(createHidden.value).length;
+      if (textLen > 500) {
+        e.preventDefault();
+        alert('Description exceeds 500 character limit. Please shorten your description.');
+        return false;
+      }
+    });
+    
+    editForm.addEventListener('submit', function(e) {
+      editHidden.value = editQuill.root.innerHTML;
+      const textLen = stripHtml(editHidden.value).length;
+      if (textLen > 500) {
+        e.preventDefault();
+        alert('Description exceeds 500 character limit. Please shorten your description.');
+        return false;
+      }
+    });
+  });
+  
+  // Close modals on outside click
+  window.onclick = function(e) {
+    if (e.target.classList && e.target.classList.contains('modal-modern')) {
+      closeUploadModal();
+      closeEditModal();
+    }
+  }
+</script>
+{% endblock %}

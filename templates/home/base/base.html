@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-US" class="js">
+{% load static %}
+<head>
+{% block extra_meta %}{% endblock extra_meta%}
+<meta name="description" content="{{ seo.meta_description|default:'' }}">
+<meta name="keywords" content="{{ seo.meta_keywords|default:'' }}">
+<meta name="robots" content="index, follow">
+
+<!-- Favicon -->
+<link rel="shortcut icon" type="image/x-icon" href="{% static 'home/images/logos/logo.png' %}">
+<link rel="icon" type="image/x-icon" href="{% static 'home/images/logos/logo.png' %}">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ seo.meta_url }}">
+<meta property="og:title" content="{{ seo.meta_title }}">
+<meta property="og:description" content="{{ seo.meta_description }}">
+
+{% if seo.meta_image %}
+<meta property="og:image" content="{{ seo.meta_image.url }}">
+{% endif %}
+
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+{% include "home/layouts/head.html" %}
+{% block extra_css %}{% endblock extra_css %}
+
+</head>
+
+<body class="home wp-singular page-template-default page page-id-30 wp-theme-Divi et-tb-has-template et-tb-has-footer et_pb_button_helper_class et_fixed_nav et_show_nav et_primary_nav_dropdown_animation_fade et_secondary_nav_dropdown_animation_fade et_header_style_left et_cover_background et_pb_gutter windows et_pb_gutters3 et_pb_pagebuilder_layout et_no_sidebar et_divi_theme et-db chrome" style="overflow-x: hidden;">
+	{% include "home/layouts/header.html" %}
+				 <!-- .container -->
+			<!-- #main-header -->
+			{% block main %}{% endblock main %}    
+    {% include "home/layouts/footer.html" %}
+	{% block extra_js %}{% endblock extra_js %}
+    {% include "home/layouts/js.html" %}
+</body>
+
+</html>

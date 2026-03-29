@@ -1,0 +1,161 @@
+{% extends "home/base/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+
+/* ===== Page Title Spacing ===== */
+.page-title {
+    text-align: center;
+    margin-top: 150px;
+    margin-bottom: 60px;
+}
+
+/* ===== Grid Layout ===== */
+.founder-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    margin-bottom: 60px;
+}
+
+/* ===== Card Design ===== */
+.founder-card {
+    background: #ffffff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.founder-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+}
+
+/* ===== Image ===== */
+.card-image {
+    width: 100%;
+    height: 420px;
+    overflow: hidden;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ===== Card Body with Reduced Gaps ===== */
+.card-body {
+    padding: 15px 10px 15px 10px;
+}
+
+.card-body .company {
+    font-size: 18px;
+    font-weight: 600;
+    color: #222;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.card-body .company strong {
+    color: #0073aa;
+    font-weight: 700;
+}
+
+/* Name styling - first line */
+.card-body .company br:first-of-type {
+    content: "";
+    margin: 5px 0;
+    display: block;
+}
+
+/* ===== Pagination ===== */
+.pagination-container {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-bottom: 80px;
+}
+
+.page-btn {
+    padding: 10px 25px;
+    background: #0073aa;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: 0.3s ease;
+}
+
+.page-btn:hover {
+    background: #005f8d;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 1200px) {
+    .founder-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .founder-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .card-image {
+        height: 350px;
+    }
+    
+    .card-body {
+        padding: 12px 8px 12px 8px;
+    }
+    
+    .card-body .company {
+        font-size: 16px;
+        line-height: 1.4;
+    }
+}
+
+</style>
+{% endblock extra_css %}
+
+
+{% block main %}
+
+<section class="container">
+
+    <div class="page-title">
+        <h2>SISPAB Previous Executive Committees</h2>
+    </div>
+
+    <!-- Founder Cards -->
+    <div class="founder-grid">
+        {% for founder in commitees %}
+            <div class="founder-card">
+
+                <div class="card-image">
+                    <img src="{{ founder.image.url }}"
+                         alt="{{ founder.name }}">
+                </div>
+
+                <div class="card-body">
+                    <p class="company" style="margin: 0; padding: 0; line-height: 1.6;">
+                        <strong style="font-size: 18px; font-weight: bold; display: block; margin-bottom: 2px;">{{ founder.name }}</strong>
+                        <span style="font-size: 14px; font-weight: normal; display: block; margin-bottom: 2px;">{{ founder.company }}</span>
+                        <span style="font-size: 14px; font-weight: normal; display: block; margin-bottom: 2px;">{{ founder.designation }}</span>
+                        <span style="font-size: 14px; font-weight: normal; display: block;">{{ founder.position }}</span>
+                    </p>
+                </div>
+
+            </div>
+        {% empty %}
+            <p>No founders found.</p>
+        {% endfor %}
+    </div>
+
+</section>
+
+{% endblock main %}

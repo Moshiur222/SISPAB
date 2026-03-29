@@ -1,0 +1,284 @@
+{% extends "home/base/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    /* YOUR ORIGINAL DESIGN - DO NOT REMOVE */
+    .membership-rules {
+        font-family: 'Arial', sans-serif;
+        padding: 50px 20px;
+        background-color: #fff;
+        color: #333;
+    }
+
+    .membership-rules .container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .membership-rules h2 {
+        text-align: center;
+        font-size: 32px;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .membership-rules .description {
+        text-align: center;
+        font-size: 16px;
+        margin-bottom: 30px;
+        color: #555;
+    }
+
+    .membership-rules .rules-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .membership-rules .rules-list li {
+        position: relative;
+        padding-left: 35px;
+        margin-bottom: 20px;
+        line-height: 1.6;
+        font-size: 50px;
+        color: #333;
+    }
+
+    .membership-rules .rules-list li::before {
+        content: "✔";
+        position: absolute;
+        left: 0;
+        top: 0;
+        color: #FFA500;
+        font-size: 20px;
+        line-height: 1.2;
+    }
+
+    /* QUILL FIX: Prevents Quill's <p> tags from breaking your design */
+    .description p, .rules-list li p {
+        margin: 0 !important;
+        display: inline !important;
+    }
+
+    /* Remove Quill's default border if container is used */
+    .ql-container.ql-snow {
+        border: none !important;
+    }
+
+    /* --- Rules Card --- */
+    .rules-card {
+        max-width: 1160px;
+        margin: 30px auto;
+        background: #fff;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        transition: 0.3s;
+    }
+
+    .rules-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+
+    /* Title */
+    .rules-title {
+        font-size: 1.6rem;
+        margin-bottom: 10px;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    /* Description */
+    .rules-description {
+        margin-bottom: 15px;
+        line-height: 1.6;
+        color: #555;
+        text-align: center;
+    }
+
+    /* List */
+    .rules-list {
+        margin-top: 15px;
+        padding-left: 0;
+        list-style: none;
+    }
+
+    .rules-list li {
+        margin-bottom: 10px;
+        line-height: 1.6;
+    }
+</style>
+{% endblock extra_css %}
+
+{% block main %}
+<article id="post-73" class="post-73 page type-page status-publish hentry">
+    <div class="entry-content">
+        <div class="et-l et-l--post">
+            <div class="et_builder_inner_content et_pb_gutters3">
+                <div class="et_pb_section et_pb_section_0 et_pb_section_parallax et_pb_with_background et_pb_fullwidth_section et_section_regular">
+                    <span class="et_parallax_bg_wrap">
+                        <span class="et_parallax_bg" style="background-image: url('{% static 'home/images/banner4.png' %}');"></span>
+                    </span>
+
+                    <section class="et_pb_module et_pb_fullwidth_header et_pb_fullwidth_header_0 et_pb_text_align_center et_pb_bg_layout_dark">
+                        {% for rules_titles in rules_titles %}
+                        <div class="et_pb_fullwidth_header_container center">
+                            <div class="header-content-container center">
+                                <div class="header-content">
+                                    <h1 class="et_pb_module_header">{{ rules_titles.title }}</h1>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="et_pb_fullwidth_header_scroll"></div>
+                        {% endfor %}
+                    </section>
+                </div>
+
+                <div class="et_pb_section et_pb_section_1 et_section_regular">
+                    <div class="et_pb_row et_pb_row_0">
+                        <div class="et_pb_column et_pb_column_4_4 et_pb_column_0 et_pb_css_mix_blend_mode_passthrough et-last-child">
+                            <link href="https://cdn.jsdelivr.net/npm/quill@2.0.2/dist/quill.snow.css" rel="stylesheet">
+
+                            {% for rules_titles in rules_titles %}
+                            <div class="rules-card">
+                                <div class="rules-description">
+                                    {{ rules_titles.description|safe }}
+                                </div>
+
+                                <ul class="rules-list" style="list-style: none;">
+                                    <li>
+                                        {{ rules_titles.rules|safe }}
+                                    </li>
+                                </ul>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+{% endblock main %}
+
+{% block extra_js %}
+<script type="speculationrules">
+{
+    "prefetch": [{
+        "source": "document",
+        "where": {
+            "and": [
+                { "href_matches": "/*" },
+                {
+                    "not": {
+                        "href_matches": [
+                            "/wp-*.php",
+                            "/wp-admin/*",
+                            "/wp-content/uploads/*",
+                            "/wp-content/*",
+                            "/wp-content/plugins/*",
+                            "/wp-content/themes/Divi/*",
+                            "/*\\?(.+)"
+                        ]
+                    }
+                },
+                { "not": { "selector_matches": "a[rel~=\"nofollow\"]" } },
+                { "not": { "selector_matches": ".no-prefetch, .no-prefetch a" } }
+            ]
+        },
+        "eagerness": "conservative"
+    }]
+}
+</script>
+
+<script type="text/javascript">
+    (function() {
+        var file = ["https:\/\/www.sispab.org\/wp-content\/et-cache\/73\/et-divi-dynamic-tb-299-73-late.css"];
+        var handle = document.getElementById('divi-style-inline-inline-css');
+        var location = handle.parentNode;
+
+        if (0 === document.querySelectorAll('link[href="' + file + '"]').length) {
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.id = 'et-dynamic-late-css';
+            link.href = file;
+            location.insertBefore(link, handle.nextSibling);
+        }
+    })();
+</script>
+
+<script type="text/javascript">
+    var et_animation_data = [
+        {"class":"et_pb_blurb_0","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_1","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_2","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_3","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_4","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_5","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_6","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_7","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_8","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_9","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_10","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_11","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"},
+        {"class":"et_pb_blurb_12","style":"fold","repeat":"once","duration":"1000ms","delay":"150ms","intensity":"50%","starting_opacity":"0%","speed_curve":"ease-in-out"}
+    ];
+</script>
+
+<script type="text/javascript" src="{% static 'path/to/jquery.min.js' %}"></script>
+<script type="text/javascript" src="{% static 'path/to/jquery-migrate.min.js' %}"></script>
+
+<script type="text/javascript">
+    /* <![CDATA[ */
+    var DIVI = {"item_count":"%d Item","items_count":"%d Items"};
+    var et_builder_utils_params = {
+        "condition": {"diviTheme": true, "extraTheme": false},
+        "scrollLocations": ["app", "top"],
+        "builderScrollLocations": {"desktop": "app", "tablet": "app", "phone": "app"},
+        "onloadScrollLocation": "app",
+        "builderType": "fe"
+    };
+    var et_frontend_scripts = {
+        "builderCssContainerPrefix": "#et-boc",
+        "builderCssLayoutPrefix": "#et-boc .et-l"
+    };
+    var et_pb_custom = {
+        "ajaxurl": "https://www.sispab.org/wp-admin/admin-ajax.php",
+        "images_uri": "https://www.sispab.org/wp-content/themes/Divi/images",
+        "builder_images_uri": "https://www.sispab.org/wp-content/themes/Divi/includes/builder/images",
+        "et_frontend_nonce": "1bfc0912cd",
+        "subscription_failed": "Please, check the fields below to make sure you entered the correct information.",
+        "et_ab_log_nonce": "f45e9e0207",
+        "fill_message": "Please, fill in the following fields:",
+        "contact_error_message": "Please, fix the following errors:",
+        "invalid": "Invalid email",
+        "captcha": "Captcha",
+        "prev": "Prev",
+        "previous": "Previous",
+        "next": "Next",
+        "wrong_captcha": "You entered the wrong number in captcha.",
+        "wrong_checkbox": "Checkbox",
+        "ignore_waypoints": "no",
+        "is_divi_theme_used": "1",
+        "widget_search_selector": ".widget_search",
+        "ab_tests": [],
+        "is_ab_testing_active": "",
+        "page_id": "73",
+        "unique_test_id": "",
+        "ab_bounce_rate": "5",
+        "is_cache_plugin_active": "no",
+        "is_shortcode_tracking": "",
+        "tinymce_uri": "https://www.sispab.org/wp-content/themes/Divi/includes/builder/frontend-builder/assets/vendors",
+        "accent_color": "#7EBEC5",
+        "waypoints_options": []
+    };
+    var et_pb_box_shadow_elements = [];
+    var et_pb_sticky_elements = [];
+    /* ]]> */
+</script>
+
+<script type="text/javascript" src="{% static 'path/to/scripts.min.js' %}"></script>
+<script type="text/javascript" src="{% static 'path/to/common.js' %}"></script>
+<script type="text/javascript" src="{% static 'path/to/sticky-elements.js' %}"></script>
+{% endblock extra_js %}

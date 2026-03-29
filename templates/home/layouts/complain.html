@@ -1,0 +1,489 @@
+{% extends "home/base/base.html" %}
+{% load static %}
+{% block main %}
+
+<style>
+/* Complain Form Styles - Keeping Divi Design Intact */
+.complain-wrapper {
+  max-width: 900px;
+  margin: 50px auto;
+  padding: 0 15px;
+}
+
+.required-star {
+  color: #dc2626;
+  font-size: 16px;
+  margin-left: 2px;
+}
+
+.optional-text {
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: normal;
+  margin-left: 5px;
+}
+
+.alerts-container .alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #10b981;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-weight: 500;
+  margin-bottom: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.complain-section {
+  background: #ffffff;
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+.complain-section h1 {
+  text-align: center;
+  font-size: 28px;
+  margin-bottom: 35px;
+  color: #111827;
+  font-weight: 600;
+}
+
+.double-input {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+}
+
+.double-input > .input-wrapper {
+  flex: 1;
+}
+
+@media (max-width: 768px) {
+  .double-input {
+    flex-direction: column;
+    gap: 0;
+  }
+  
+  .complain-section {
+    padding: 25px 20px;
+  }
+
+  .complain-section h1 {
+    font-size: 24px;
+  }
+}
+
+.input-wrapper {
+  position: relative;
+  margin-bottom: 25px;
+}
+
+.input-wrapper input,
+.input-wrapper select,
+.input-wrapper textarea {
+  width: 100%;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+  background: #f9fafb;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+}
+
+.input-wrapper input:focus,
+.input-wrapper select:focus,
+.input-wrapper textarea:focus {
+  outline: none;
+  border-color: #16a34a;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(22,163,74,0.1);
+}
+
+.input-wrapper input:invalid:not(:placeholder-shown),
+.input-wrapper select:invalid:not(:focus),
+.input-wrapper textarea:invalid:not(:placeholder-shown) {
+  border-color: #dc2626;
+}
+
+.input-wrapper label {
+  position: absolute;
+  left: 15px;
+  top: 15px;
+  background: #fff;
+  padding: 0 8px;
+  color: #9ca3af;
+  font-size: 14px;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.input-wrapper input:focus + label,
+.input-wrapper input:not(:placeholder-shown) + label,
+.input-wrapper textarea:focus + label,
+.input-wrapper textarea:not(:placeholder-shown) + label,
+.input-wrapper select:focus + label,
+.input-wrapper select:not([value=""]) + label {
+  top: -12px;
+  left: 12px;
+  font-size: 12px;
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.error-message {
+  color: #dc2626;
+  font-size: 12px;
+  margin-top: 5px;
+  margin-left: 15px;
+  display: none;
+}
+
+.submit-btn {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  background: linear-gradient(90deg, #34d399, #16a34a);
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.2);
+  transition: all 0.3s ease;
+}
+
+.submit-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(22, 163, 74, 0.3);
+  filter: brightness(1.05);
+}
+
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.submit-btn.loading {
+  position: relative;
+  color: transparent;
+}
+
+.submit-btn.loading::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  top: 50%;
+  left: 50%;
+  margin-left: -10px;
+  margin-top: -10px;
+  border: 2px solid white;
+  border-radius: 50%;
+  border-top-color: transparent;
+  animation: spin 0.6s linear infinite;
+}
+
+.g-recaptcha {
+  margin: 25px 0 20px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.grecaptcha-badge {
+  visibility: visible !important;
+  z-index: 9999;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.alert.hide {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.5s ease;
+}
+</style>
+
+<div class="et_pb_section et_pb_section_0 et_pb_section_parallax et_pb_with_background et_pb_fullwidth_section et_section_regular">
+  <span class="et_parallax_bg_wrap">
+    <span class="et_parallax_bg" style="background-image: url('{% static 'home/images/banner2.png' %}'); background-size: cover; background-position: center; background-repeat: no-repeat; height:100%; width: 100%; display: block;"></span>
+  </span>
+  <section class="et_pb_module et_pb_fullwidth_header et_pb_fullwidth_header_0 et_hover_enabled et_pb_text_align_center et_pb_bg_layout_dark">
+    <div class="et_pb_fullwidth_header_container center">
+      <div class="header-content-container center">
+        <div class="header-content">
+          <h1 class="et_pb_module_header">Any Complain ?</h1>
+          <div class="et_pb_header_content_wrapper"><h2>Let Us Know</h2></div>
+        </div>
+      </div>
+    </div>
+    <div class="et_pb_fullwidth_header_overlay"></div>
+    <div class="et_pb_fullwidth_header_scroll"></div>
+  </section>
+</div>
+
+<div class="et_pb_section et_pb_section_1 et_pb_with_background et_section_specialty">
+  <div class="et_pb_row et_pb_gutters2">
+    <div class="et_pb_column et_pb_column_1_2 et_pb_column_0 et_pb_css_mix_blend_mode_passthrough et_pb_column_single">
+      <div class="et_pb_module et_pb_blurb et_pb_blurb_0 et_pb_text_align_right et_pb_blurb_position_top et_pb_bg_layout_dark et_had_animation" style="">
+        <div class="et_pb_blurb_content">
+          <div class="et_pb_blurb_container">
+            <h4 class="et_pb_module_header"><span>Connecting Bangladesh</span></h4>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="et_pb_column et_pb_column_1_2 et_pb_column_1 et_pb_specialty_column et_pb_css_mix_blend_mode_passthrough et-last-child">
+      <div class="et_pb_row_inner et_pb_row_inner_0 et_pb_row_1-4_1-4">
+        <div class="et_pb_column et_pb_column_1_4 et_pb_column_inner et_pb_column_inner_0 et_pb_column_empty"></div>
+        <div class="et_pb_column et_pb_column_1_4 et_pb_column_inner et_pb_column_inner_1 et-last-child">
+          <div class="et_pb_button_module_wrapper et_pb_button_alignment_left et_pb_module">
+            <a style="display: inline-block; color: #fff; background: #2573f9; font-family: 'Open Sans', Helvetica, Arial, Lucida, sans-serif; font-size: 15px; text-decoration: none; width: 180px; border: 20px solid #2573f9; border-radius: 30px; text-align: center;" 
+              href="{% url 'contact' %}">
+              Contact Us
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="et_pb_row et_pb_row_0 et_pb_row_1-4_1-2_1-4">
+  <div class="et_pb_column et_pb_column_1_4 et_pb_column_2 et_pb_css_mix_blend_mode_passthrough et_pb_column_empty"></div>
+  
+  <div class="complain-wrapper">
+    {% if messages %}
+      <div class="alerts-container">
+        {% for message in messages %}
+          <div class="alert alert-success fade show" role="alert">
+            ✅ {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" style="background:none; border:none; cursor:pointer; font-size:20px;">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="complain-section">
+      <h1>Let Us Know Your Complaint</h1>
+      <form action="{% url 'complain' %}" method="post" class="complain-form" id="complaintForm">
+        {% csrf_token %}
+        
+        <div class="double-input">
+          <div class="input-wrapper">
+            <input type="text" name="name" id="name" placeholder=" " required>
+            <label for="name">Name <span class="required-star">*</span></label>
+            <div class="error-message" id="name-error"></div>
+          </div>
+          <div class="input-wrapper">
+            <input type="email" name="email" id="email" placeholder=" " required>
+            <label for="email">Email Address <span class="required-star">*</span></label>
+            <div class="error-message" id="email-error"></div>
+          </div>
+        </div>
+
+        <div class="double-input">
+          <div class="input-wrapper">
+            <input type="tel" name="phone" id="phone" placeholder=" " required pattern="[0-9]{10,15}" title="Please enter a valid phone number (10-15 digits)">
+            <label for="phone">Phone Number <span class="required-star">*</span></label>
+            <div class="error-message" id="phone-error"></div>
+          </div>
+          <div class="input-wrapper">
+            <select name="aggregator" id="aggregator" required onchange="this.setAttribute('value', this.value);">
+              <option value="" disabled selected></option>
+              {% for aggregator in aggregators %}
+                {% if aggregator.is_aggregator == "Yes" %}
+                  <option value="{{ aggregator.id }}">{{ aggregator.name }}</option>
+                {% endif %}
+              {% endfor %}
+            </select>
+            <label for="aggregator">Aggregator Name <span class="required-star">*</span></label>
+            <div class="error-message" id="aggregator-error"></div>
+          </div>
+        </div>
+
+        <div class="input-wrapper">
+          <textarea name="issue" id="issue" rows="5" placeholder=" " required></textarea>
+          <label for="issue">Complaint <span class="required-star">*</span></label>
+          <div class="error-message" id="issue-error"></div>
+        </div>
+
+        <div class="input-wrapper">
+          <textarea name="suggestion" id="suggestion" rows="5" placeholder=" "></textarea>
+          <label for="suggestion">Suggestion <span class="optional-text">(Optional)</span></label>
+        </div>
+        
+        <!-- Google reCAPTCHA - placed in the middle, design unchanged -->
+        <div class="g-recaptcha" data-sitekey="{{ RECAPTCHA_SITE_KEY }}"></div>
+        
+        <div class="form-group">
+          <button type="submit" class="submit-btn" id="submitBtn">Submit Complaint</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <div class="et_pb_column et_pb_column_1_3 et_pb_column_8 et_pb_css_mix_blend_mode_passthrough et-last-child et_pb_column_empty"></div>
+</div>
+
+<script src="https://www.google.com/recaptcha/api.js?hl=en" async defer></script>
+
+<script>
+// Auto-dismiss alerts
+setTimeout(function() {
+  document.querySelectorAll('.alert').forEach(alert => {
+    alert.classList.add('hide'); 
+    setTimeout(() => alert.remove(), 500); 
+  });
+}, 5000);
+
+// Form validation with reCAPTCHA handling
+document.getElementById('complaintForm').addEventListener('submit', function(e) {
+  const submitBtn = document.getElementById('submitBtn');
+  let isValid = true;
+  
+  // Clear previous custom error messages
+  const errorMessages = document.querySelectorAll('.error-message');
+  errorMessages.forEach(msg => msg.style.display = 'none');
+  
+  // Validate Name
+  const name = document.getElementById('name');
+  if (!name.value.trim()) {
+    showError('name', 'Name is required');
+    isValid = false;
+  }
+  
+  // Validate Email
+  const email = document.getElementById('email');
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email.value.trim()) {
+    showError('email', 'Email is required');
+    isValid = false;
+  } else if (!emailPattern.test(email.value)) {
+    showError('email', 'Please enter a valid email address');
+    isValid = false;
+  }
+  
+  // Validate Phone
+  const phone = document.getElementById('phone');
+  const phonePattern = /^[0-9]{10,15}$/;
+  if (!phone.value.trim()) {
+    showError('phone', 'Phone number is required');
+    isValid = false;
+  } else if (!phonePattern.test(phone.value.replace(/[\s\-]/g, ''))) {
+    showError('phone', 'Please enter a valid phone number (10-15 digits)');
+    isValid = false;
+  }
+  
+  // Validate Aggregator
+  const aggregator = document.getElementById('aggregator');
+  if (!aggregator.value) {
+    showError('aggregator', 'Please select an aggregator');
+    isValid = false;
+  }
+  
+  // Validate Issue
+  const issue = document.getElementById('issue');
+  if (!issue.value.trim()) {
+    showError('issue', 'Please describe your complaint');
+    isValid = false;
+  }
+  
+  // Check reCAPTCHA
+  const recaptchaResponse = grecaptcha.getResponse();
+  if (recaptchaResponse.length === 0) {
+    showError('recaptcha', 'Please verify that you are not a robot');
+    isValid = false;
+  }
+  
+  if (!isValid) {
+    e.preventDefault();
+    // Scroll to first error
+    const firstError = document.querySelector('.error-message[style*="display: block"]');
+    if (firstError) {
+      firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  } else {
+    // Add loading state
+    submitBtn.classList.add('loading');
+    submitBtn.disabled = true;
+  }
+});
+
+function showError(fieldId, message) {
+  const errorDiv = document.getElementById(fieldId + '-error');
+  if (errorDiv) {
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+  } else if (fieldId === 'recaptcha') {
+    let recaptchaError = document.getElementById('recaptcha-error');
+    if (!recaptchaError) {
+      const recaptchaDiv = document.querySelector('.g-recaptcha');
+      recaptchaError = document.createElement('div');
+      recaptchaError.id = 'recaptcha-error';
+      recaptchaError.className = 'error-message';
+      recaptchaError.style.textAlign = 'center';
+      recaptchaError.style.marginTop = '5px';
+      recaptchaDiv.parentNode.insertBefore(recaptchaError, recaptchaDiv.nextSibling);
+    }
+    recaptchaError.textContent = message;
+    recaptchaError.style.display = 'block';
+  }
+}
+
+window.onRecaptchaSuccess = function(token) {
+  const recaptchaError = document.getElementById('recaptcha-error');
+  if (recaptchaError) {
+    recaptchaError.style.display = 'none';
+  }
+};
+
+window.onRecaptchaExpired = function() {
+  const recaptchaError = document.getElementById('recaptcha-error');
+  if (recaptchaError) {
+    recaptchaError.textContent = 'reCAPTCHA expired. Please verify again.';
+    recaptchaError.style.display = 'block';
+  }
+  const submitBtn = document.getElementById('submitBtn');
+  if (submitBtn) {
+    submitBtn.disabled = false;
+    submitBtn.classList.remove('loading');
+  }
+};
+
+// Real-time validation for email and phone
+document.getElementById('email').addEventListener('input', function() {
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const errorDiv = document.getElementById('email-error');
+  if (this.value && !emailPattern.test(this.value)) {
+    errorDiv.textContent = 'Please enter a valid email address';
+    errorDiv.style.display = 'block';
+  } else {
+    errorDiv.style.display = 'none';
+  }
+});
+
+document.getElementById('phone').addEventListener('input', function() {
+  const phonePattern = /^[0-9]{10,15}$/;
+  const errorDiv = document.getElementById('phone-error');
+  const cleanPhone = this.value.replace(/[\s\-]/g, '');
+  if (this.value && !phonePattern.test(cleanPhone)) {
+    errorDiv.textContent = 'Please enter a valid phone number (10-15 digits)';
+    errorDiv.style.display = 'block';
+  } else {
+    errorDiv.style.display = 'none';
+  }
+});
+</script>
+
+{% endblock main %}

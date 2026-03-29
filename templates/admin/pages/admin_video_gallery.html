@@ -1,0 +1,687 @@
+{% extends "admin/base/base.html" %}
+
+{% block custom_css %}
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css"/>
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css"/>
+
+<style>
+  /* ==========================================================================
+     CLEAN PROFESSIONAL DESIGN - Events/Video Management
+     ========================================================================== */
+  :root {
+    --primary-50: #eef2ff;
+    --primary-100: #e0e7ff;
+    --primary-200: #c7d2fe;
+    --primary-300: #a5b4fc;
+    --primary-400: #818cf8;
+    --primary-500: #6366f1;
+    --primary-600: #4f46e5;
+    --primary-700: #4338ca;
+    
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    
+    --success-500: #10b981;
+    --warning-500: #f59e0b;
+    --warning-600: #d97706;
+    --danger-500: #ef4444;
+    --danger-600: #dc2626;
+    
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--gray-50);
+    color: var(--gray-900);
+  }
+
+  /* ==========================================================================
+     Main Container
+     ========================================================================== */
+  .videos-container {
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+  }
+
+  /* ==========================================================================
+     Page Header
+     ========================================================================== */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .header-icon {
+    width: 52px;
+    height: 52px;
+    background: var(--primary-100);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-600);
+    font-size: 1.75rem;
+  }
+
+  .header-text h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.25rem;
+  }
+
+  .header-text p {
+    font-size: 0.875rem;
+    color: var(--gray-500);
+    margin: 0;
+  }
+
+  .btn-upload {
+    padding: 0.625rem 1.5rem;
+    background: var(--success-500);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .btn-upload:hover {
+    background: var(--warning-600);
+    color: white;
+  }
+
+  .btn-upload i {
+    font-size: 1rem;
+  }
+
+  /* ==========================================================================
+     Stats Cards
+     ========================================================================== */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: all 0.2s;
+  }
+
+  .stat-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-300);
+  }
+
+  .stat-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--primary-50);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-600);
+    font-size: 1.5rem;
+  }
+
+  .stat-content h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
+  }
+
+  .stat-content p {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  /* ==========================================================================
+     Main Card
+     ========================================================================== */
+  .main-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 1.25rem 1.5rem;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-header h5 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .card-header h5 i {
+    color: var(--primary-500);
+  }
+
+  .header-badge {
+    background: white;
+    padding: 0.25rem 1rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    color: var(--gray-600);
+    border: 1px solid var(--gray-200);
+  }
+
+  /* ==========================================================================
+     Video Grid - 5 Videos Per Row
+     ========================================================================== */
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .video-card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .video-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-300);
+  }
+
+  /* Video Container */
+  .video-wrapper {
+    position: relative;
+    width: 100%;
+    height: 140px;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    overflow: hidden;
+    border-bottom: 1px solid var(--gray-200);
+  }
+
+  .video-wrapper iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* Video Info */
+  .video-info {
+    padding: 0.75rem;
+    flex: 1;
+  }
+
+  .video-title {
+    font-weight: 600;
+    color: var(--gray-900);
+    font-size: 0.875rem;
+    margin-bottom: 0.25rem;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .video-meta {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 0.6875rem;
+    color: var(--gray-500);
+    margin-bottom: 0.5rem;
+  }
+
+  .video-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .video-meta i {
+    font-size: 0.6875rem;
+    color: var(--primary-500);
+  }
+
+  /* Platform Badge */
+  .platform-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.2rem 0.5rem;
+    background: var(--gray-100);
+    border-radius: 4px;
+    font-size: 0.625rem;
+    color: var(--gray-600);
+  }
+
+  .platform-badge i {
+    color: var(--danger-500);
+  }
+
+  /* Description */
+  .description-preview {
+    font-size: 0.75rem;
+    color: var(--gray-600);
+    background: var(--gray-50);
+    padding: 0.4rem 0.5rem;
+    border-radius: var(--radius-sm);
+    border-left: 2px solid var(--primary-400);
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    margin: 0.5rem 0;
+    min-height: 40px;
+  }
+
+  /* ==========================================================================
+     BEAUTIFUL GRADIENT EDIT BUTTON
+     ========================================================================== */
+  .action-group {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0 0.75rem 0.75rem;
+    justify-content: center;
+  }
+
+  .btn-action {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 1;
+    justify-content: center;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-action i {
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+  }
+
+  /* Beautiful Gradient Edit Button */
+  .btn-edit {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .btn-edit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  }
+
+  .btn-edit i {
+    transition: transform 0.3s ease;
+  }
+
+  .btn-edit:hover i {
+    transform: rotate(15deg) scale(1.1);
+  }
+
+  /* Delete Button Enhancement */
+  .btn-delete {
+    background: var(--danger-500);
+    color: white;
+    border: 1px solid var(--danger-600);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
+  }
+
+  .btn-delete:hover {
+    background: var(--danger-600);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  }
+
+  .btn-delete:hover i {
+    transform: scale(1.1);
+  }
+
+  /* Tooltip Enhancement */
+  .btn-action[title] {
+    position: relative;
+  }
+
+  .btn-action[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.25rem 0.5rem;
+    background: var(--gray-800);
+    color: white;
+    font-size: 0.625rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    margin-bottom: 0.25rem;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Empty State */
+  .empty-state {
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+
+  .empty-icon {
+    width: 70px;
+    height: 70px;
+    background: var(--gray-100);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: var(--gray-400);
+    font-size: 2.25rem;
+  }
+
+  .empty-state h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.5rem;
+  }
+
+  .empty-state p {
+    font-size: 0.875rem;
+    color: var(--gray-500);
+    margin-bottom: 1.5rem;
+  }
+
+  .btn-empty-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.5rem;
+    background: var(--warning-500);
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: background 0.2s;
+  }
+
+  .btn-empty-add:hover {
+    background: var(--warning-600);
+    color: white;
+  }
+
+  /* ==========================================================================
+     Responsive
+     ========================================================================== */
+  @media (max-width: 1200px) {
+    .videos-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 992px) {
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .videos-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .videos-container {
+      padding: 1rem;
+    }
+
+    .page-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .videos-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .video-wrapper {
+      height: 110px;
+    }
+
+    .action-group {
+      flex-wrap: wrap;
+    }
+
+    .btn-action {
+      padding: 0.3rem 0.5rem;
+      font-size: 0.65rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .videos-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock custom_css %}
+
+{% block content %}
+<div class="videos-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-left">
+            <div class="header-icon">
+                <i class="bi bi-camera-reels"></i>
+            </div>
+            <div class="header-text">
+                <h1>Event Videos</h1>
+                <p>Manage all event video content</p>
+            </div>
+        </div>
+        <a href="{% url 'upload_video' %}" class="btn-upload">
+            <i class="bi bi-cloud-upload"></i>
+            Upload Video
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-camera-reels"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ events|length }}</h3>
+                <p>Total Videos</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-play-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ events_with_url|default:events|length }}</h3>
+                <p>With URL</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="bi bi-eye"></i>
+            </div>
+            <div class="stat-content">
+                <h3>0</h3>
+                <p>Total Views</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="main-card">
+        <div class="card-header">
+            <h5>
+                <i class="bi bi-list-ul"></i>
+                All Event Videos
+            </h5>
+            <span class="header-badge">{{ events|length }} entries</span>
+        </div>
+
+        <div class="table-responsive">
+            {% if events %}
+            <div class="videos-grid">
+                {% for event in events %}
+                <div class="video-card">
+                    <!-- Video Preview -->
+                    {% if event.embed_url %}
+                        <div class="video-wrapper">
+                            <iframe 
+                                src="{{ event.embed_url }}"
+                                title="{{ event.title|default:'Video player' }}"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                    {% else %}
+                        <div class="video-wrapper" style="background: var(--gray-100); display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-camera-reels" style="font-size: 2rem; color: var(--gray-400);"></i>
+                        </div>
+                    {% endif %}
+
+                    <!-- Video Info -->
+                    <div class="video-info">
+                        <span class="video-title">{{ event.title|default:"Untitled" }}</span>
+
+                        <!-- Description Preview -->
+                        {% if event.description %}
+                            <div class="description-preview">
+                                {{ event.description|striptags|truncatechars:60 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Actions with Beautiful Edit Button -->
+                    <div class="action-group">
+                        <a href="{% url 'video_update' event.id %}" class="btn-action btn-edit" title="Edit Video">
+                            <i class="bi bi-pencil"></i>
+                            Edit
+                        </a>
+                        <form action="{% url 'video_delete' event.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-action btn-delete" onclick="return confirm('Are you sure you want to delete this video?')" title="Delete Video">
+                                <i class="bi bi-trash"></i>
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-camera-reels"></i>
+                </div>
+                <h4>No Videos Found</h4>
+                <p>Upload your first event video to get started.</p>
+                <a href="{% url 'upload_video' %}" class="btn-empty-add">
+                    <i class="bi bi-cloud-upload"></i>
+                    Upload Video
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock content %}

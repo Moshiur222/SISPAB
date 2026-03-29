@@ -1,0 +1,854 @@
+{% extends "home/base/base.html" %}
+{% load static %}
+{% block title %}Register{% endblock %}
+{% block main %}
+<style>
+    /* Registration page wrapper with background image */
+.reg-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+}
+
+/* Dark overlay for contrast */
+.reg-wrapper::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                url("{% static 'home/images/banner4.png' %}") no-repeat center center;
+    background-size: cover;
+    z-index: -1;
+    transform: translateZ(0);
+}
+
+/* Registration card */
+.reg-card {
+    background: #fff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 800px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Card text */
+.reg-card h2 {
+    margin-bottom: 10px;
+    color: #333;
+    text-align: center;
+    font-weight: 700;
+}
+
+.reg-card p {
+    text-align: center;
+    color: #777;
+    margin-bottom: 30px;
+    font-size: 0.9rem;
+}
+
+/* Form styles */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; margin-bottom: 6px; color: #555; font-size: 0.85rem; font-weight: 600; }
+.form-group input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; }
+.form-group input:focus { border-color: #28a745; outline: none; }
+
+.reg-btn { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.3s; margin-top: 10px; }
+.reg-btn:hover { background-color: #218838; }
+
+.reg-btn:disabled {
+    background-color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.reg-btn:disabled:hover {
+    background-color: #6c757d;
+}
+
+.footer-link { text-align: center; margin-top: 20px; font-size: 0.85rem; }
+.error-text { color: #dc3545; font-size: 0.8rem; margin-top: 4px; display: none; }
+.success-text { color: #28a745; font-size: 0.8rem; margin-top: 4px; display: none; }
+
+.timer { text-align: center; margin-top: 10px; font-size: 0.85rem; color: #555; }
+#resendBtn { padding: 5px 10px; margin-top: 10px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; display: inline-block; }
+#resendBtn:disabled { display: none; }
+.change-number-btn { padding: 6px 12px; margin-top: 8px; background-color: #007bff; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-size: 0.85rem; text-decoration: none; display: inline-block; }
+.change-number-btn:hover { background-color: #0056b3; }
+
+/* Aggregator toggle button - Yes/No style */
+.toggle-container {
+    display: flex;
+    align-items: center;
+    margin-top: 5px;
+}
+
+.toggle-btn {
+    position: relative;
+    width: 80px;
+    height: 36px;
+    background-color: #e0e0e0;
+    border-radius: 40px;
+    border: 2px solid #ccc;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.toggle-btn.yes {
+    background-color: #28a745;
+    border-color: #218838;
+}
+
+.toggle-btn.no {
+    background-color: #dc3545;
+    border-color: #c82333;
+}
+
+.toggle-slider {
+    position: absolute;
+    top: 2px;
+    width: 30px;
+    height: 28px;
+    background-color: white;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.toggle-btn.yes .toggle-slider {
+    left: 46px;
+}
+
+.toggle-btn.no .toggle-slider {
+    left: 2px;
+}
+
+.toggle-text {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    font-weight: bold;
+    color: white;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+
+.toggle-btn.yes .toggle-text.yes-text {
+    left: 10px;
+    opacity: 1;
+}
+
+.toggle-btn.yes .toggle-text.no-text {
+    right: 10px;
+    opacity: 0;
+}
+
+.toggle-btn.no .toggle-text.no-text {
+    right: 10px;
+    opacity: 1;
+}
+
+.toggle-btn.no .toggle-text.yes-text {
+    left: 10px;
+    opacity: 0;
+}
+
+.toggle-label {
+    margin-left: 15px;
+    font-weight: 600;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .reg-wrapper { padding: 20px; }
+    .form-row { grid-template-columns: 1fr; }
+}
+
+/* Loading indicator for AJAX checks */
+.checking-indicator {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-left: 10px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Field validation states */
+.field-valid {
+    border-color: #28a745 !important;
+    background-color: #f0fff0;
+}
+
+.field-invalid {
+    border-color: #dc3545 !important;
+    background-color: #fff0f0;
+}
+
+.field-checking {
+    border-color: #ffc107 !important;
+}
+
+/* Password strength indicator */
+.password-strength {
+    height: 5px;
+    margin-top: 5px;
+    border-radius: 3px;
+    transition: all 0.3s ease;
+}
+
+.strength-weak { background-color: #dc3545; width: 33.33%; }
+.strength-medium { background-color: #ffc107; width: 66.66%; }
+.strength-strong { background-color: #28a745; width: 100%; }
+
+/* Tooltip for requirements */
+.requirements-tooltip {
+    font-size: 0.75rem;
+    color: #6c757d;
+    margin-top: 2px;
+    display: none;
+}
+
+.form-group input:focus + .requirements-tooltip {
+    display: block;
+}
+
+/* Custom File Input Styling */
+.file-upload-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.file-upload-wrapper input[type="file"] {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.file-drop-zone {
+    border: 2px dashed #ddd;
+    border-radius: 8px;
+    padding: 15px;
+    text-align: center;
+    background-color: #f9f9f9;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100px;
+}
+
+.file-upload-wrapper:hover .file-drop-zone {
+    border-color: #28a745;
+    background-color: #f0fff0;
+}
+
+.file-drop-zone i {
+    font-size: 1.5rem;
+    color: #28a745;
+    margin-bottom: 8px;
+}
+
+.file-name-display {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 5px;
+    font-weight: 500;
+    word-break: break-all;
+}
+
+.file-upload-wrapper:hover .file-drop-zone i {
+    transform: translateY(-3px);
+    transition: transform 0.2s ease;
+}
+
+/* Star mark for required fields */
+.form-group label.required::after {
+    content: " *";
+    color: #dc3545;
+    font-weight: bold;
+}
+
+/* =========================================
+   NEW BEAUTIFIED OTP SECTION STYLES 
+   ========================================= */
+.otp-verification-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 35px 30px;
+    margin: 20px auto 0;
+    max-width: 450px;
+    text-align: center;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.otp-styled-input {
+    text-align: center;
+    font-size: 2rem !important;
+    letter-spacing: 15px !important;
+    width: 100%;
+    margin-bottom: 25px;
+    padding: 15px !important;
+    border: 2px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    background-color: #ffffff;
+    color: #1e293b;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.otp-styled-input:focus {
+    border-color: #28a745 !important;
+    box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.15) !important;
+    outline: none;
+}
+
+.otp-styled-input::placeholder {
+    color: #cbd5e1;
+    letter-spacing: 8px;
+    font-weight: 400;
+}
+
+.verify-btn {
+    width: 100% !important;
+    padding: 15px !important;
+    font-size: 1.1rem !important;
+    margin-bottom: 25px !important;
+    border-radius: 8px !important;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 6px rgba(40, 167, 69, 0.2);
+}
+
+.otp-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 20px;
+}
+
+.timer-badge {
+    background-color: #f1f5f9;
+    color: #64748b;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+#resendBtn {
+    background-color: transparent !important;
+    color: #007bff !important;
+    border: 2px solid #007bff !important;
+    padding: 8px 24px !important;
+    border-radius: 20px !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    transition: all 0.3s ease !important;
+    font-size: 0.9rem;
+}
+
+#resendBtn:hover {
+    background-color: #007bff !important;
+    color: #fff !important;
+    box-shadow: 0 4px 6px rgba(0, 123, 255, 0.2);
+}
+
+.change-number-link {
+    color: #64748b;
+    font-size: 0.9rem;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.change-number-link:hover {
+    color: #333;
+    text-decoration: underline;
+}
+
+/* reCAPTCHA container styling - keeps design intact */
+.g-recaptcha {
+    margin: 20px 0;
+    display: flex;
+    justify-content: center;
+}
+
+/* reCAPTCHA badge positioning - doesn't affect design */
+.grecaptcha-badge {
+    visibility: visible !important;
+}
+</style>
+
+<div class="reg-wrapper" style="margin-top: 100px">
+    <div class="reg-card">
+        <h2>{% if otp_sent %}{% else %}Create Account{% endif %}</h2>
+        <form id="regForm" method="POST" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class = "message" style="text-align:center; color: {% if 'error' in message.tags %}#dc3545{% elif 'success' in message.tags %}#28a745{% else %}#333{% endif %}; font-weight: 600;">
+                        {{ message }}
+                    </p>
+                {% endfor %}
+            {% endif %}
+
+            {% if not otp_sent %}
+                <div class="form-group">
+                    <label class ="required">I am an aggregator Yes/No</label>
+                    <div class="toggle-container">
+                        <div class="toggle-btn no" id="aggregatorToggle">
+                            <span class="toggle-text yes-text">YES</span>
+                            <span class="toggle-text no-text">NO</span>
+                            <div class="toggle-slider"></div>
+                        </div>
+                        <span class="toggle-label" id="toggleLabel"></span>
+                    </div>
+                    <input type="hidden" name="is_aggregator" id="aggregatorValue" value="no">
+                </div>
+
+                <div class="form-group">
+                    <label class = "required">BRTC Licence No</label>
+                    <input type="text" name="brtc_licence_no" id="brtcLicenceInput" placeholder="Enter BRTC license number" disabled>
+                    <div class="requirements-tooltip">Required if you are an aggregator</div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class = "required">Company Name</label>
+                        <input type="text" name="company_name" required maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label class = "required">Person Name</label>
+                        <input type="text" name="person_name" required maxlength="50">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class = "required">Designation</label>
+                        <input type="text" name="designation" maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label class = "required">Address</label>
+                        <input type="text" name="address">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class = "required">Mobile Number</label>
+                        <input type="text" name="mobile" id="phoneInput" required  maxlength="15" pattern="[0-9+]*" title="Only numbers allowed">
+                        <span class="error-text" id="phoneError">Phone already in use!</span>
+                        <span class="success-text" id="phoneSuccess">Phone available</span>
+                        <div class="requirements-tooltip">Bangladeshi number: 01XXXXXXXXX or +8801XXXXXXXXX</div>
+                    </div>
+                    <div class="form-group">
+                        <label class = "required">Email Address</label>
+                        <input type="email" name="email" id="emailInput" required>
+                        <span class="error-text" id="emailError">Email already registered!</span>
+                        <span class="success-text" id="emailSuccess">Email available</span>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class = "required">Password</label>
+                        <input type="password" id="pass1" name="password" required minlength="8">
+                        <div class="password-strength" id="passwordStrength"></div>
+                        <div class="requirements-tooltip">Min 8 characters with letters and numbers</div>
+                    </div>
+                    <div class="form-group">
+                        <label class = "required">Confirm Password</label>
+                        <input type="password" id="pass2" name="confirm_password" required>
+                        <div id="matchError" class="error-text" style="display:none;">Passwords do not match!</div>
+                    </div>
+                </div>
+                
+                <!-- Google reCAPTCHA - placed in the middle, design unchanged -->
+                <div class="g-recaptcha" data-sitekey="{{ RECAPTCHA_SITE_KEY }}"></div>
+                
+                <button type="submit" class="reg-btn" id="submitBtn" disabled>Submit</button>
+
+{% else %}
+<div class="otp-verification-box">
+    
+    <div id="otpDisplayState">
+        <h2>Verify OTP</h2>
+        <p>Code sent to your mobile: <br>
+            <strong id="currentMobileDisplay" style="font-size: 20px">+{{ mobile }}</strong>
+            <button type="button" onclick="showEditPhone()" class="change-number-link" style="background:none; border:none; cursor:pointer; color: #2ea3f2">
+                Change
+            </button>
+        </p>
+    </div>
+
+    <div id="otpEditState" style="display: none; margin-bottom: 20px;">
+        <h2 style="font-size: 1.2rem;">Update Phone Number</h2>
+        <div class="form-group" style="margin-top: 15px; text-align: left;">
+            <label style="color: #475569; font-size: 0.85rem; font-weight: 600; margin-bottom: 8px; display: block;">New Mobile Number</label>
+            <input type="text" id="newMobileInput" class="form-control" 
+                   value="{{ mobile }}" 
+                   style="width: 100%; padding: 12px; border-radius: 6px; border: 2px solid #007bff; font-size: 1.1rem; color: #333;">
+            
+            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                <button type="button" onclick="submitNewPhone()" style="flex: 1; background:#28a745; color:white; border:none; padding: 10px; border-radius: 6px; font-weight: 600; cursor: pointer;">Update & Resend Code</button>
+                <button type="button" onclick="cancelEditPhone()" style="flex: 1; background:#cbd5e1; color:#334155; border:none; padding: 10px; border-radius: 6px; font-weight: 600; cursor: pointer;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" name="mobile" id="mobileHiddenField" value="{{ mobile }}">
+    
+    <div id="otpInputGroup">
+        <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 10px;">Enter 6-Digit OTP</p>
+        <input type="text" name="otp_code" maxlength="6" required
+               class="otp-styled-input"
+               placeholder="000000" autocomplete="one-time-code">
+
+        <button type="submit" class="reg-btn verify-btn">VERIFY NOW</button>
+
+        <div class="otp-footer">
+            <div class="timer-badge" id="otpTimer">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71z"/>
+                  <path d="M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16m7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0"/>
+                </svg>
+                <span id="timerText">Resend OTP in 05:00</span>
+            </div>
+            
+            <div id="resendSection" style="display:none; text-align:center;">
+                <button type="button" id="resendBtn" onclick="resendOTP()">↻ Resend OTP</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+        </form>
+    </div>
+</div>
+
+<form id="hiddenResendForm" method="POST" style="display:none;">
+    {% csrf_token %}
+    <input type="mobile" name="mobile" value="{{ mobile }}">
+    <input type="hidden" name="resend_otp" value="1">
+</form>
+
+
+<script src="https://www.google.com/recaptcha/api.js?hl=en" async defer></script>
+
+<script>
+// ================= INITIAL LOAD SYNC =================
+document.addEventListener('DOMContentLoaded', (event) => {
+    const toggleBtn = document.getElementById('aggregatorToggle');
+    const brtcInput = document.getElementById('brtcLicenceInput');
+    
+    if (toggleBtn && brtcInput) {
+        if (toggleBtn.classList.contains('no')) {
+            brtcInput.disabled = true;
+            brtcInput.required = false;
+        }
+    }
+});
+
+// ================= OTP TIMER =================
+(function() {
+    const timerText = document.getElementById('timerText');
+    const timerEl = document.getElementById('otpTimer');
+    const resendSection = document.getElementById('resendSection');
+
+    if (timerEl && timerText) {
+        let timeLeft = 300; // 5 Minutes
+        const countdown = setInterval(() => {
+            // FIXED MATH FOR MM:SS
+            const minutes = String(Math.floor(timeLeft / 60)).padStart(2,'0');
+            const seconds = String(timeLeft % 60).padStart(2,'0');
+            timerText.textContent = `Resend OTP in ${minutes}:${seconds}`;
+
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                timerText.textContent = "You can now resend OTP";
+                resendSection.style.display = 'block';
+                timerEl.style.display = 'none'; // hide the badge visually
+            }
+            timeLeft--;
+        }, 1000);
+    }
+})();
+
+function resendOTP() {
+    document.getElementById('hiddenResendForm').submit();
+}
+
+// ================= PHONE NUMBER RESTRICTION =================
+const phoneInputField = document.getElementById('phoneInput');
+if (phoneInputField) {
+    phoneInputField.addEventListener('input', function() {
+        this.value = this.value.replace(/[^0-9+]/g, '');
+    });
+}
+
+// ================= EMAIL + PHONE CHECK (DEBOUNCE) =================
+(function() {
+    function debounce(func, wait) {
+        let timeout;
+        return function(...args) {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+    }
+
+    const emailInput = document.getElementById('emailInput');
+    const emailError = document.getElementById('emailError');
+    const emailSuccess = document.getElementById('emailSuccess');
+
+    if (emailInput) {
+        emailInput.addEventListener('input', debounce(function() {
+            const email = this.value.trim();
+            if (email.length < 3) return;
+
+            fetch(`/check_email?email=${encodeURIComponent(email)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.exists) {
+                        emailError.style.display = 'block';
+                        emailSuccess.style.display = 'none';
+                        emailInput.classList.add('field-invalid');
+                        emailInput.classList.remove('field-valid');
+                    } else {
+                        emailError.style.display = 'none';
+                        emailSuccess.style.display = 'block';
+                        emailInput.classList.add('field-valid');
+                        emailInput.classList.remove('field-invalid');
+                    }
+                    checkFormValidity();
+                });
+        }, 500));
+    }
+
+    const phoneInput = document.getElementById('phoneInput');
+    const phoneError = document.getElementById('phoneError');
+    const phoneSuccess = document.getElementById('phoneSuccess');
+
+    if (phoneInput) {
+        phoneInput.addEventListener('input', debounce(function() {
+            const mobile = this.value.trim();
+            if (mobile.length < 5) return;
+
+            fetch(`/check_phone?mobile=${encodeURIComponent(mobile)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.phone_exists) {
+                        phoneError.style.display = 'block';
+                        phoneSuccess.style.display = 'none';
+                        phoneInput.classList.add('field-invalid');
+                        phoneInput.classList.remove('field-valid');
+                    } else {
+                        phoneError.style.display = 'none';
+                        phoneSuccess.style.display = 'block';
+                        phoneInput.classList.add('field-valid');
+                        phoneInput.classList.remove('field-invalid');
+                    }
+                    checkFormValidity();
+                });
+        }, 500));
+    }
+})();
+
+// ================= PASSWORD MATCH =================
+(function() {
+    const pass1 = document.getElementById('pass1');
+    const pass2 = document.getElementById('pass2');
+    const matchError = document.getElementById('matchError');
+
+    if (pass1 && pass2) {
+        function checkMatch() {
+            if (pass2.value.length > 0 && pass1.value !== pass2.value) {
+                matchError.style.display = 'block';
+                pass2.style.borderColor = '#dc3545';
+            } else {
+                matchError.style.display = 'none';
+                pass2.style.borderColor = '';
+            }
+            checkFormValidity();
+        }
+        pass1.addEventListener('input', checkMatch);
+        pass2.addEventListener('input', checkMatch);
+    }
+})();
+
+// ================= AGGREGATOR TOGGLE =================
+(function() {
+    const toggleBtn = document.getElementById('aggregatorToggle');
+    const aggregatorValue = document.getElementById('aggregatorValue');
+    const brtcInput = document.getElementById('brtcLicenceInput');
+
+    if (toggleBtn && aggregatorValue && brtcInput) {
+        toggleBtn.addEventListener('click', function() {
+            if (this.classList.contains('no')) {
+                this.classList.remove('no');
+                this.classList.add('yes');
+                aggregatorValue.value = 'yes';
+                brtcInput.disabled = false;
+                brtcInput.required = true;
+                brtcInput.focus();
+            } else {
+                this.classList.remove('yes');
+                this.classList.add('no');
+                aggregatorValue.value = 'no';
+                brtcInput.disabled = true;
+                brtcInput.required = false;
+                brtcInput.value = '';
+            }
+            checkFormValidity();
+        });
+    }
+})();
+
+// ================= FILE VALIDATION (Optional depending on usage) =================
+function validatePDF(input) {
+    const file = input.files[0];
+    if (!file) return;
+    const allowedType = "application/pdf";
+    if (file.type !== allowedType) {
+        alert("Only PDF files are allowed!");
+        input.value = ""; 
+    }
+}
+
+// ================= FORM VALIDATION =================
+function checkFormValidity() {
+    const form = document.getElementById('regForm');
+    const submitBtn = document.getElementById('submitBtn');
+    if (!form || !submitBtn) return;
+
+    const companyName = form.querySelector('input[name="company_name"]');
+    const personName = form.querySelector('input[name="person_name"]');
+    const password = form.querySelector('input[name="password"]');
+    const confirmPassword = form.querySelector('input[name="confirm_password"]');
+    const mobile = form.querySelector('input[name="mobile"]');
+    const email = form.querySelector('input[name="email"]');
+    const brtc = document.getElementById('brtcLicenceInput');
+    const aggregatorToggle = document.getElementById('aggregatorToggle');
+
+    const isAggregator = aggregatorToggle && aggregatorToggle.classList.contains('yes');
+
+    const basicValid = 
+        companyName.value.trim() !== '' &&
+        !companyName.classList.contains('field-invalid') &&
+        personName.value.trim() !== '' &&
+        mobile.value.trim() !== '' &&
+        email.value.trim() !== '' &&
+        password.value.trim() !== '' &&
+        confirmPassword.value.trim() !== '' &&
+        password.value === confirmPassword.value;
+
+    let aggregatorValid = true;
+    if (isAggregator) {
+        aggregatorValid = brtc.value.trim() !== '';
+    }
+
+    submitBtn.disabled = !(basicValid && aggregatorValid);
+}
+
+// ================= OTP EDIT MOBILE (FIXED LOGIC) =================
+function showEditPhone() {
+    // Hide BOTH header and input group to stop overlap
+    document.getElementById('otpDisplayState').style.display = 'none';
+    document.getElementById('otpInputGroup').style.display = 'none';
+    
+    // Show edit state
+    document.getElementById('otpEditState').style.display = 'block';
+    document.getElementById('newMobileInput').focus();
+}
+
+function cancelEditPhone() {
+    // Restore original views
+    document.getElementById('otpDisplayState').style.display = 'block';
+    document.getElementById('otpInputGroup').style.display = 'block';
+    
+    // Hide edit state
+    document.getElementById('otpEditState').style.display = 'none';
+}
+
+function submitNewPhone() {
+    const newMobile = document.getElementById('newMobileInput').value.trim();
+    if (newMobile.length < 10) {
+        alert("Please enter a valid mobile number.");
+        return;
+    }
+
+    document.getElementById('mobileHiddenField').value = newMobile;
+
+    const hiddenResendMobile = document.querySelector('#hiddenResendForm input[name="mobile"]');
+    if (hiddenResendMobile) {
+        hiddenResendMobile.value = newMobile;
+    }
+
+    resendOTP();
+}
+
+const newMobileInput = document.getElementById('newMobileInput');
+if (newMobileInput) {
+    newMobileInput.addEventListener('input', function() {
+        this.value = this.value.replace(/[^0-9+]/g, '');
+    });
+}
+
+// Listen to all input changes to trigger form validity logic
+document.addEventListener('input', function(e) {
+    if (typeof checkFormValidity === "function") {
+        checkFormValidity();
+    }
+});
+
+</script>
+
+<script>
+// Automatically hide Django messages after 60 seconds
+document.addEventListener('DOMContentLoaded', () => {
+    const messages = document.querySelectorAll('.message'); // your message <p> tags
+    if (messages.length > 0) {
+        setTimeout(() => {
+            messages.forEach(msg => {
+                msg.style.transition = 'opacity 0.5s ease';
+                msg.style.opacity = '0';
+                setTimeout(() => msg.remove(), 500); // remove from DOM after fade
+            });
+        }, 20000); // 60000ms = 60s
+    }
+});
+</script>
+{% endblock main %}

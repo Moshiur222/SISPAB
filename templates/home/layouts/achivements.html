@@ -1,0 +1,721 @@
+{% extends "home/base/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+
+<style>
+/* ===== Certifications Section ===== */
+.certifications-section {
+    margin-top: 150px;
+    margin-bottom: 80px;
+}
+
+.certifications-header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.certifications-header h2 {
+    font-size: 42px;
+    font-weight: 800;
+    color: #1a1a1a;
+    margin-bottom: 15px;
+    letter-spacing: -1px;
+}
+
+.certifications-header p {
+    color: #64748b;
+    font-size: 18px;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+/* ===== Certification Grid ===== */
+.certifications-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 30px;
+    margin-bottom: 60px;
+}
+
+/* ===== Certification Card ===== */
+.certification-card {
+    background: #fff;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #f1f5f9;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    cursor: pointer;
+}
+
+.certification-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+}
+
+/* ===== Preview Area ===== */
+.certification-preview {
+    width: 100%;
+    height: 250px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.certification-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.certification-card:hover .certification-preview img {
+    transform: scale(1.08);
+}
+
+.pdf-preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    width: 100%;
+    height: 100%;
+}
+
+.pdf-icon { font-size: 54px; margin-bottom: 10px; }
+
+/* ===== Card Body ===== */
+.certification-body { padding: 24px; }
+
+.certification-body h3 {
+    margin: 0 0 12px 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1e293b;
+    line-height: 1.3;
+}
+
+.certification-description {
+    color: #475569;
+    font-size: 15px;
+    line-height: 1.6;
+}
+p.certification-description{
+    padding-bottom: 0px;
+}
+.certification-meta {
+    padding-top: 16px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.certification-date {
+    font-size: 13px;
+    font-weight: 500;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* ===== PROFESSIONAL MODAL WITH PREMIUM IMAGE PRESENTATION ===== */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(20px);
+    animation: fadeIn 0.4s ease;
+    padding: 40px;
+}
+
+.modal-content {
+    position: relative;
+    background: #fff;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 1300px;
+    border-radius: 28px;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.3);
+    animation: slideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    overflow: hidden;
+}
+
+/* Premium Split Layout - Balanced Proportions */
+.article-modal-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 580px;
+    background: #ffffff;
+}
+
+/* ===== PROFESSIONAL IMAGE AREA - GALLERY GRADE ===== */
+.article-image {
+    position: relative;
+    background: #0a0f1c;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 580px;
+}
+
+/* Image Container - Professional Framing */
+.image-frame {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #f8fafc;
+}
+
+/* Professional Image Styling */
+.professional-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: linear-gradient(135deg, #f5f7fa 0%, #eef2f6 100%);
+    transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+    animation: imageRevealProfessional 0.6s ease-out forwards;
+}
+
+@keyframes imageRevealProfessional {
+    0% { 
+        opacity: 0; 
+        transform: scale(0.98);
+    }
+    100% { 
+        opacity: 1; 
+        transform: scale(1);
+    }
+}
+
+/* Professional Overlay - Subtle Shadow for Depth */
+.image-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0) 70%, rgba(0,0,0,0.05) 100%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* PDF Preview - Professional Document View */
+.pdf-viewer-professional {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 60px 40px;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f4f9 100%);
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+.pdf-icon-professional {
+    font-size: 88px;
+    margin-bottom: 24px;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.1));
+    animation: iconFloat 0.5s ease-out;
+}
+
+@keyframes iconFloat {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+.pdf-viewer-professional h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 8px 0 12px;
+}
+
+.pdf-meta-professional {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+}
+
+.pdf-meta-professional span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.download-btn-professional {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: #0f172a;
+    color: white;
+    padding: 14px 38px;
+    border-radius: 60px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+}
+
+.download-btn-professional:hover {
+    background: #1e293b;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    gap: 16px;
+}
+
+/* Article Content Area - Clean & Professional Typography */
+.article-content {
+    padding: 56px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: white;
+    position: relative;
+}
+
+.article-content h2 {
+    font-size: 34px;
+    font-weight: 800;
+    color: #0a0f1c;
+    line-height: 1.3;
+    margin-bottom: 20px;
+    letter-spacing: -0.3px;
+}
+
+.article-date-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #4f46e5;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    background: #eef2ff;
+    padding: 6px 14px;
+    border-radius: 40px;
+    width: fit-content;
+}
+
+.article-description {
+    color: #334155;
+    font-size: 16px;
+    line-height: 1.7;
+    margin-top: 12px;
+}
+
+.article-description p {
+    margin-bottom: 1.2em;
+}
+
+/* Premium Accent Divider */
+.article-divider {
+    width: 50px;
+    height: 3px;
+    background: linear-gradient(90deg, #4f46e5, #818cf8);
+    margin: 24px 0 20px 0;
+    border-radius: 2px;
+}
+
+/* Close Button - Professional Floating Style */
+.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    color: #fff;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(12px);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 300;
+    border: 1px solid rgba(255,255,255,0.2);
+    z-index: 2001;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    line-height: 1;
+}
+
+.modal-close:hover {
+    background: #ef4444;
+    transform: scale(1.05) rotate(90deg);
+    border-color: #ef4444;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; backdrop-filter: blur(0px); }
+    to { opacity: 1; backdrop-filter: blur(20px); }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .article-modal-body {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+    .article-image {
+        min-height: 450px;
+        order: 1;
+    }
+    .article-content {
+        order: 2;
+        padding: 40px 36px;
+    }
+    .article-content h2 {
+        font-size: 28px;
+    }
+    .modal {
+        padding: 20px;
+    }
+    .modal-close {
+        top: 16px;
+        right: 16px;
+        background: rgba(0,0,0,0.7);
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (max-width: 640px) {
+    .modal {
+        padding: 12px;
+    }
+    .article-image {
+        min-height: 300px;
+    }
+    .article-content {
+        padding: 28px 24px;
+    }
+    .article-content h2 {
+        font-size: 24px;
+    }
+    .article-description {
+        font-size: 15px;
+    }
+    .pdf-viewer-professional {
+        padding: 40px 24px;
+    }
+    .pdf-icon-professional {
+        font-size: 64px;
+    }
+    .pdf-viewer-professional h3 {
+        font-size: 18px;
+    }
+    .download-btn-professional {
+        padding: 10px 28px;
+        font-size: 13px;
+    }
+}
+
+/* Loading State */
+.image-frame.loading {
+    background: linear-gradient(110deg, #eceff5 8%, #f5f8ff 18%, #eceff5 33%);
+    background-size: 200% 100%;
+    animation: loadingShimmer 1.2s linear infinite;
+}
+
+@keyframes loadingShimmer {
+    to {
+        background-position-x: -200%;
+    }
+}
+</style>
+
+{% endblock extra_css %}
+
+{% block main %}
+<section class="certifications-section">
+    <div class="container">
+        <div class="certifications-header">
+            <h2>Our Certifications</h2>
+            <p>Click on any certification to view detailed information</p>
+        </div>
+
+        <div class="certifications-grid">
+            {% for cert in certifications %}
+                <div class="certification-card" 
+                     data-cert-id="{{ cert.id }}"
+                     data-cert-title="{{ cert.title }}"
+                     data-cert-description="{{ cert.description|escapejs }}"
+                     data-cert-date="{{ cert.created_at|date:'F j, Y' }}"
+                     data-cert-file-url="{{ cert.file.url }}"
+                     data-cert-file-type="{% if cert.file.url|lower|slice:'-4:' == '.pdf' %}pdf{% else %}image{% endif %}">
+                    
+                    <div class="certification-preview">
+                        {% if cert.file.url|lower|slice:"-4:" == ".pdf" %}
+                            <div class="pdf-preview">
+                                <div class="pdf-icon">📄</div>
+                                <span>PDF Document</span>
+                            </div>
+                        {% else %}
+                            <img src="{{ cert.file.url }}" 
+                                 alt="{{ cert.title }}"
+                                 loading="lazy"
+                                 onerror="this.src='{% static 'images/placeholder.jpg' %}'">
+                        {% endif %}
+                    </div>
+                    
+                    <div class="certification-body">
+                        <h3>{{ cert.title }}</h3>
+                        {% if cert.description %}
+                            <p class="certification-description">{{ cert.description|truncatechars:120|safe }}</p>
+                        {% endif %}
+                        <div class="certification-meta">
+                            <span class="certification-date">{{ cert.created_at|date:"F j, Y" }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="no-certifications">
+                    <p>No certifications available at the moment.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Professional Article Modal -->
+<div id="articleModal" class="modal">
+    <div class="modal-content">
+        <span class="modal-close">&times;</span>
+        <div class="article-modal-body">
+            <div class="article-image" id="articleImage">
+                <!-- Dynamic professional image content -->
+            </div>
+            <div class="article-content">
+                <div class="article-date-badge">
+                    <span>📅</span> <span id="articleDate"></span>
+                </div>
+                <h2 id="articleTitle"></h2>
+                <div class="article-divider"></div>
+                <div class="article-description" id="articleDescription"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Get modal elements
+const modal = document.getElementById('articleModal');
+const modalContent = document.querySelector('.modal-content');
+const closeBtn = document.querySelector('.modal-close');
+const articleImage = document.getElementById('articleImage');
+const articleTitle = document.getElementById('articleTitle');
+const articleDateSpan = document.getElementById('articleDate');
+const articleDescription = document.getElementById('articleDescription');
+
+// Function to decode Unicode escape sequences (like \u003C to <)
+function decodeUnicodeEscapes(str) {
+    if (!str) return '';
+    return str.replace(/\\u([0-9a-fA-F]{4})/g, function(match, hex) {
+        return String.fromCharCode(parseInt(hex, 16));
+    });
+}
+
+// Function to open article modal with professional image presentation
+function openArticleModal(certData) {
+    // Clear previous content
+    articleImage.innerHTML = '';
+    
+    // Set title
+    articleTitle.textContent = certData.title;
+    
+    // Set formatted date
+    articleDateSpan.textContent = certData.date;
+    
+    // Set description - decode Unicode escapes first, then render as HTML
+    if (certData.description && certData.description.trim() !== '') {
+        // First decode any Unicode escapes like \u003C to <
+        let decodedDescription = decodeUnicodeEscapes(certData.description);
+        
+        // Then replace newlines and format
+        let formattedDescription = decodedDescription
+            .replace(/\n/g, '<br>')
+            .replace(/\r/g, '');
+        
+        // Set as innerHTML to preserve rich text formatting
+        articleDescription.innerHTML = formattedDescription;
+    } else {
+        articleDescription.innerHTML = '<p style="color: #94a3b8;">No additional details available.</p>';
+    }
+    
+    // Professional image or PDF presentation
+    if (certData.fileType === 'pdf') {
+        // Professional PDF view
+        articleImage.innerHTML = `
+            <div class="pdf-viewer-professional">
+                <div class="pdf-icon-professional">📄</div>
+                <h3>${escapeHtml(certData.title)}</h3>
+                <a href="${certData.fileUrl}" class="download-btn-professional" target="_blank">
+                    <span>📖 View Certificate</span>
+                    <span>→</span>
+                </a>
+            </div>
+        `;
+        
+        const downloadLink = articleImage.querySelector('.download-btn-professional');
+        if (downloadLink) {
+            downloadLink.addEventListener('click', function(e) {
+                e.stopPropagation();
+                window.open(certData.fileUrl, '_blank');
+            });
+        }
+    } else {
+        // Professional image presentation with frame and badge
+        const imageFrame = document.createElement('div');
+        imageFrame.className = 'image-frame';
+        
+        const img = document.createElement('img');
+        img.className = 'professional-image';
+        img.src = certData.fileUrl;
+        img.alt = certData.title;
+        img.style.objectFit = 'contain';
+        img.style.maxHeight = '100%';
+        img.style.width = '100%';
+        
+        // Add loading state
+        imageFrame.classList.add('loading');
+        img.onload = function() {
+            imageFrame.classList.remove('loading');
+            img.style.opacity = '1';
+        };
+        
+        img.onerror = function() {
+            this.src = '{% static "images/placeholder.jpg" %}';
+            this.style.objectFit = 'contain';
+            this.style.padding = '40px';
+            imageFrame.classList.remove('loading');
+        };
+        
+        // Add certification badge
+        const badge = document.createElement('div');
+        badge.className = 'cert-badge';
+        
+        imageFrame.appendChild(img);
+        imageFrame.appendChild(badge);
+        articleImage.appendChild(imageFrame);
+        
+        // Optional: Add click to enlarge functionality
+        imageFrame.style.cursor = 'pointer';
+        imageFrame.addEventListener('click', function(e) {
+            if (e.target !== badge) {
+                window.open(certData.fileUrl, '_blank');
+            }
+        });
+    }
+    
+    // Show modal with animation
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    
+    // Trigger animation reset
+    modalContent.style.animation = 'none';
+    modalContent.offsetHeight;
+    modalContent.style.animation = 'slideUp 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1)';
+}
+
+// Helper function to escape HTML
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Close modal function
+function closeModal() {
+    modal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+    setTimeout(() => {
+        if (modal.style.display === 'none') {
+            articleImage.innerHTML = '';
+            articleTitle.textContent = '';
+            articleDateSpan.textContent = '';
+            articleDescription.innerHTML = '';
+        }
+    }, 300);
+}
+
+// Add click event to all certification cards
+document.querySelectorAll('.certification-card').forEach(card => {
+    card.addEventListener('click', function(e) {
+        if (e.target.closest('.download-btn-professional')) {
+            return;
+        }
+        
+        const certData = {
+            id: this.getAttribute('data-cert-id'),
+            title: this.getAttribute('data-cert-title'),
+            description: this.getAttribute('data-cert-description'),
+            date: this.getAttribute('data-cert-date'),
+            fileUrl: this.getAttribute('data-cert-file-url'),
+            fileType: this.getAttribute('data-cert-file-type')
+        };
+        
+        openArticleModal(certData);
+    });
+});
+
+// Close modal events
+closeBtn.addEventListener('click', closeModal);
+window.addEventListener('click', function(e) {
+    if (e.target === modal) {
+        closeModal();
+    }
+});
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modal.style.display === 'block') {
+        closeModal();
+    }
+});
+modalContent.addEventListener('click', function(e) {
+    e.stopPropagation();
+});
+
+// Grid image loading animation
+document.querySelectorAll('.certification-preview img').forEach(img => {
+    img.addEventListener('load', function() {
+        this.style.opacity = '1';
+    });
+    if (img.complete) {
+        img.style.opacity = '1';
+    } else {
+        img.style.opacity = '0';
+        img.style.transition = 'opacity 0.3s ease';
+    }
+});
+</script>
+{% endblock main %}

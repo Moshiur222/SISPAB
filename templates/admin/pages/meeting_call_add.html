@@ -1,0 +1,1977 @@
+{% extends "admin/base/base.html" %}
+
+{% block custom_css %}
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Flatpickr CSS (only for date picker) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<!-- Quill CSS -->
+<link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+<!-- Cropper.js CSS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+
+<style>
+  /* ==========================================================================
+     CLEAN PROFESSIONAL DESIGN - Add Meeting Call
+     ========================================================================== */
+  :root {
+    --primary-50: #eef2ff;
+    --primary-100: #e0e7ff;
+    --primary-200: #c7d2fe;
+    --primary-300: #a5b4fc;
+    --primary-400: #818cf8;
+    --primary-500: #6366f1;
+    --primary-600: #4f46e5;
+    --primary-700: #4338ca;
+    
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    
+    --success-50: #f0fdf4;
+    --success-500: #10b981;
+    --success-600: #059669;
+    
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 25px -5px rgb(0 0 0 / 0.1);
+    --shadow-focus: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--gray-50);
+    color: var(--gray-900);
+  }
+
+  /* Hide number input spinners */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+
+  /* ==========================================================================
+     Main Container
+     ========================================================================== */
+  .page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  /* ==========================================================================
+     Form Card
+     ========================================================================== */
+  .form-card {
+    max-width: 650px;
+    width: 100%;
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--gray-200);
+    overflow: hidden;
+  }
+
+  /* ==========================================================================
+     Header
+     ========================================================================== */
+  .form-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 1.5rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .header-icon {
+    width: 48px;
+    height: 48px;
+    background: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+    font-size: 1.5rem;
+  }
+
+  .header-text h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 0.25rem;
+  }
+
+  .header-text p {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+  }
+
+  /* ==========================================================================
+     Alert
+     ========================================================================== */
+  .alert-modern {
+    margin: 1.5rem 2rem 0;
+    padding: 1rem 1.25rem;
+    background: var(--success-50);
+    border: 1px solid #bbf7d0;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .alert-modern i {
+    color: var(--success-500);
+    font-size: 1.25rem;
+  }
+
+  .alert-modern span {
+    flex: 1;
+    color: #166534;
+    font-size: 0.9375rem;
+  }
+
+  .alert-modern button {
+    background: transparent;
+    border: none;
+    color: #86efac;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .alert-modern button:hover {
+    background: rgba(255,255,255,0.5);
+    color: #166534;
+  }
+
+  /* ==========================================================================
+     Form Body
+     ========================================================================== */
+  .form-body {
+    padding: 2rem;
+  }
+
+  /* ==========================================================================
+     Form Groups
+     ========================================================================== */
+  .form-group {
+    margin-bottom: 1.75rem;
+    position: relative;
+  }
+
+  .form-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 0.5rem;
+  }
+
+  .required-star {
+    color: #ef4444;
+    margin-left: 0.25rem;
+  }
+
+  .label-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: var(--primary-50);
+    border-radius: 6px;
+    color: var(--primary-600);
+    margin-right: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  /* ==========================================================================
+     Input Fields
+     ========================================================================== */
+  .form-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    font-family: var(--font-sans);
+    color: var(--gray-900);
+    background: white;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    transition: all 0.2s;
+  }
+
+  .form-input:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: var(--shadow-focus);
+  }
+
+  .form-input:hover {
+    border-color: var(--gray-400);
+  }
+
+  .form-input::placeholder {
+    color: var(--gray-400);
+  }
+
+  .form-input:read-only {
+    background-color: white;
+    cursor: pointer;
+  }
+
+  /* ==========================================================================
+     Date & Time Row
+     ========================================================================== */
+  .row-custom {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -0.5rem;
+  }
+
+  .col-custom {
+    flex: 1;
+    padding: 0 0.5rem;
+    min-width: 200px;
+    position: relative;
+  }
+
+  /* ==========================================================================
+     Clock Input Styles
+     ========================================================================== */
+  .clock-input-wrapper {
+    position: relative;
+    display: flex;
+    width: 100%;
+  }
+  
+  .clock-input-wrapper .form-input {
+    padding-right: 45px;
+    width: 100%;
+    cursor: pointer;
+    background-color: white;
+  }
+  
+  .clock-button {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    width: 40px;
+    background: none;
+    border: none;
+    border-left: 1px solid var(--gray-300);
+    color: var(--gray-600);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.2s;
+    z-index: 2;
+  }
+  
+  .clock-button:hover {
+    background-color: var(--gray-100);
+    color: var(--primary-600);
+  }
+  
+  /* ==========================================================================
+     PROFESSIONAL CLOCK INTERFACE - Redesigned Handles
+     ========================================================================== */
+  
+  /* Clock Interface Container */
+  .clock-interface {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: none;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lg), 0 20px 40px -10px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    margin-top: 8px;
+    padding: 20px;
+    width: 340px;
+    backdrop-filter: blur(10px);
+    animation: slideDown 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-15px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Clock Header */
+  .clock-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid var(--gray-100);
+  }
+
+  .clock-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gray-600);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .clock-header-left i {
+    color: var(--primary-500);
+    font-size: 1.1rem;
+  }
+
+  .clock-time-display {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 2px;
+    font-feature-settings: "tnum";
+  }
+
+  .clock-close {
+    background: var(--gray-100);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gray-600);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .clock-close:hover {
+    background: #fee2e2;
+    color: #ef4444;
+    transform: rotate(90deg);
+  }
+
+  /* Analog Clock Container */
+  .analog-clock-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    background: linear-gradient(135deg, #f9fafc, #f1f5f9);
+    border-radius: 50%;
+    padding: 15px;
+  }
+
+  /* Modern Clock Face */
+  .clock-face {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    border: 4px solid white;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), inset 0 2px 5px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+  }
+
+  /* Hour markers */
+  .hour-marker {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    margin-top: -15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--gray-800);
+    font-size: 14px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s;
+  }
+
+  .hour-marker:hover {
+    background: var(--primary-50);
+    color: var(--primary-600);
+    transform: scale(1.1);
+  }
+
+  /* ===== REDESIGNED CLOCK HANDS ===== */
+  /* Hour Hand - Bold & Short with Arrow Tip */
+  .clock-hour-hand {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 60px;
+    height: 6px;
+    background: linear-gradient(90deg, var(--gray-800), var(--gray-900));
+    transform-origin: 0% 50%;
+    transform: rotate(-90deg) translateX(-50%);
+    margin-top: -3px;
+    border-radius: 6px 0 0 6px;
+    z-index: 2;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  /* Hour Hand Arrow Tip */
+  .clock-hour-hand::after {
+    content: '';
+    position: absolute;
+    right: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 12px solid var(--gray-900);
+  }
+
+  /* Minute Hand - Thinner & Longer with Diamond Tip */
+  .clock-minute-hand {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 90px;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary-600), var(--primary-500));
+    transform-origin: 0% 50%;
+    transform: rotate(-90deg) translateX(-50%);
+    margin-top: -2px;
+    border-radius: 4px 0 0 4px;
+    z-index: 1;
+    box-shadow: 0 3px 10px rgba(99, 102, 241, 0.4);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  /* Minute Hand Diamond Tip */
+  .clock-minute-hand::after {
+    content: '';
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 12px;
+    height: 12px;
+    background: var(--primary-500);
+    border-radius: 2px;
+    transform: translateY(-50%) rotate(45deg);
+    box-shadow: 0 2px 6px rgba(99, 102, 241, 0.5);
+  }
+
+  /* Clock Center - Enhanced */
+  .clock-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    border: 2px solid var(--primary-200);
+  }
+
+  .center-dot {
+    width: 10px;
+    height: 10px;
+    background: radial-gradient(circle at 30% 30%, var(--primary-400), var(--primary-600));
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.9; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Digital Time Picker */
+  .digital-time-picker {
+    background: linear-gradient(135deg, var(--gray-50), white);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--gray-200);
+  }
+
+  .time-picker-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .time-picker-label i {
+    color: var(--primary-500);
+    font-size: 0.875rem;
+  }
+
+  .time-picker-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .time-select-wrapper {
+    position: relative;
+    flex: 1;
+  }
+
+  .time-select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: var(--font-sans);
+    color: var(--gray-800);
+    background: white;
+    cursor: pointer;
+    appearance: none;
+    transition: all 0.2s;
+  }
+
+  .time-select:hover {
+    border-color: var(--primary-400);
+  }
+
+  .time-select:focus {
+    outline: none;
+    border-color: var(--primary-500);
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+  }
+
+  .select-arrow {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-500);
+    pointer-events: none;
+    font-size: 0.875rem;
+  }
+
+  .time-separator {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-500);
+    line-height: 1;
+    margin: 0 2px;
+  }
+
+  /* Quick Time Buttons */
+  .quick-times {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .quick-time {
+    flex: 1;
+    padding: 10px 5px;
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .quick-time i {
+    font-size: 1rem;
+    color: var(--primary-500);
+    transition: all 0.2s;
+  }
+
+  .quick-time:hover {
+    background: var(--primary-50);
+    border-color: var(--primary-500);
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+  }
+
+  .quick-time:hover i {
+    color: var(--primary-600);
+    transform: scale(1.1);
+  }
+
+  /* Action Buttons */
+  .clock-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    border-top: 2px solid var(--gray-100);
+    padding-top: 16px;
+  }
+
+  .clock-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.875rem;
+    font-family: var(--font-sans);
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  .clock-btn-cancel {
+    background: white;
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+  }
+
+  .clock-btn-cancel:hover {
+    background: var(--gray-100);
+    border-color: var(--gray-400);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  .clock-btn-ok {
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+    color: white;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  }
+
+  .clock-btn-ok:hover {
+    background: linear-gradient(135deg, var(--primary-700), var(--primary-800));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+  }
+
+  .clock-btn i {
+    font-size: 1rem;
+  }
+
+  /* ==========================================================================
+     File Input
+     ========================================================================== */
+  .file-input-wrapper {
+    position: relative;
+  }
+
+  .file-input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    font-family: var(--font-sans);
+    color: var(--gray-900);
+    background: white;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .file-input:hover {
+    border-color: var(--primary-500);
+    background: var(--gray-50);
+  }
+
+  .file-input::-webkit-file-upload-button {
+    background: var(--primary-600);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    margin-right: 1rem;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .file-input::-webkit-file-upload-button:hover {
+    background: var(--primary-700);
+  }
+
+  /* Image Preview */
+  .preview-container {
+    margin-top: 1rem;
+    display: none;
+    width: 300px;
+    height: 200px;
+    border: 2px solid var(--primary-300);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .preview-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .size-note {
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .size-note i {
+    color: var(--primary-500);
+  }
+
+  .size-error {
+    color: #e67e22;
+    font-size: 0.75rem;
+    margin-top: 0.375rem;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  .size-error i {
+    color: #e67e22;
+  }
+
+  /* ==========================================================================
+     Quill Editor Customization
+     ========================================================================== */
+  .quill-wrapper {
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: all 0.2s;
+    background: white;
+  }
+
+  .quill-wrapper:focus-within {
+    border-color: var(--primary-500);
+    box-shadow: var(--shadow-focus);
+  }
+
+  .ql-toolbar {
+    background: var(--gray-50);
+    border: none !important;
+    border-bottom: 1px solid var(--gray-300) !important;
+    padding: 0.75rem !important;
+  }
+
+  .ql-container {
+    border: none !important;
+    font-family: var(--font-sans) !important;
+    font-size: 0.9375rem !important;
+  }
+
+  .ql-editor {
+    min-height: 200px;
+    padding: 1rem !important;
+  }
+
+  .ql-editor.ql-blank::before {
+    color: var(--gray-400);
+    font-style: normal;
+  }
+
+  /* ==========================================================================
+     Helper Text
+     ========================================================================== */
+  .helper-text {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+  }
+
+  .helper-text i {
+    color: var(--primary-500);
+  }
+
+  /* ==========================================================================
+     Form Footer
+     ========================================================================== */
+  .form-footer {
+    padding: 1.5rem 2rem;
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  /* ==========================================================================
+     Buttons
+     ========================================================================== */
+  .btn {
+    padding: 0.625rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: var(--radius-md);
+    transition: all 0.2s;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: none;
+    font-family: var(--font-sans);
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--success-500);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--success-600);
+  }
+
+  .btn-secondary {
+    background: white;
+    color: var(--gray-700);
+    border: 1px solid var(--gray-300);
+  }
+
+  .btn-secondary:hover {
+    background: var(--gray-50);
+    border-color: var(--gray-400);
+  }
+
+  .btn-loading {
+    position: relative;
+    color: transparent !important;
+    pointer-events: none;
+  }
+
+  .btn-loading::after {
+    content: '';
+    position: absolute;
+    width: 1rem;
+    height: 1rem;
+    top: 50%;
+    left: 50%;
+    margin-left: -0.5rem;
+    margin-top: -0.5rem;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 0.6s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ==========================================================================
+     Crop Modal
+     ========================================================================== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-content {
+    background: white;
+    border-radius: var(--radius-lg);
+    width: 90%;
+    max-width: 800px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-md);
+  }
+
+  .modal-header {
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--gray-900);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .modal-header h3 i {
+    color: var(--primary-600);
+  }
+
+  .modal-close {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--gray-500);
+    padding: 0.5rem;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover {
+    background: var(--gray-100);
+    color: #ef4444;
+  }
+
+  .modal-body {
+    padding: 2rem;
+  }
+
+  .crop-container {
+    max-height: 400px;
+    overflow: hidden;
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    border: 2px dashed var(--gray-300);
+    margin-bottom: 1.5rem;
+  }
+
+  .crop-container img {
+    max-width: 100%;
+    display: block;
+  }
+
+  .crop-info {
+    background: var(--primary-50);
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--primary-700);
+    font-size: 0.9375rem;
+  }
+
+  .crop-info i {
+    font-size: 1.25rem;
+  }
+
+  .modal-footer {
+    padding: 1.5rem 2rem;
+    background: var(--gray-50);
+    border-top: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  .crop-preview {
+    width: 300px;
+    height: 200px;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    border: 3px solid var(--primary-500);
+    margin: 0 auto 1.5rem;
+    background: var(--gray-50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .crop-preview::before {
+    content: "Preview";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--gray-400);
+    font-size: 0.875rem;
+    font-weight: 500;
+    z-index: 1;
+  }
+
+  .crop-preview img {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: relative;
+    z-index: 2;
+  }
+
+  .btn-crop {
+    background: var(--primary-600);
+    color: white;
+  }
+
+  .btn-crop:hover {
+    background: var(--primary-700);
+  }
+
+  /* ==========================================================================
+     Responsive
+     ========================================================================== */
+  @media (max-width: 640px) {
+    .page-wrapper {
+      padding: 1rem;
+    }
+
+    .form-header {
+      padding: 1.25rem;
+    }
+
+    .form-body {
+      padding: 1.25rem;
+    }
+
+    .form-footer {
+      padding: 1.25rem;
+      flex-direction: column;
+    }
+
+    .btn {
+      width: 100%;
+    }
+
+    .col-custom {
+      min-width: 100%;
+      margin-bottom: 1rem;
+    }
+
+    .col-custom:last-child {
+      margin-bottom: 0;
+    }
+    
+    .clock-interface {
+      width: 300px;
+      right: 0;
+      left: auto;
+      padding: 15px;
+    }
+    
+    .clock-face {
+      width: 180px;
+      height: 180px;
+    }
+    
+    .hour-marker {
+      width: 25px;
+      height: 25px;
+      font-size: 12px;
+    }
+    
+    .clock-hour-hand {
+      width: 45px;
+      height: 5px;
+    }
+    
+    .clock-hour-hand::after {
+      right: -6px;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 9px solid var(--gray-900);
+    }
+    
+    .clock-minute-hand {
+      width: 70px;
+      height: 3px;
+    }
+    
+    .clock-minute-hand::after {
+      right: -8px;
+      width: 9px;
+      height: 9px;
+    }
+    
+    .quick-time {
+      padding: 8px 4px;
+    }
+    
+    .modal-content {
+      width: 95%;
+      margin: 1rem;
+    }
+    
+    .modal-header,
+    .modal-footer {
+      padding: 1rem;
+    }
+    
+    .modal-body {
+      padding: 1rem;
+    }
+  }
+</style>
+{% endblock custom_css %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="form-card">
+        
+        <!-- Header -->
+        <div class="form-header">
+            <div class="header-icon">
+                <i class="bi bi-calendar-plus"></i>
+            </div>
+            <div class="header-text">
+                <h2>Add Meeting Call</h2>
+                <p>Create a new meeting schedule</p>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="alert-modern">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>{{ message }}</span>
+                <button type="button" onclick="this.parentElement.remove()">
+                    <i class="bi bi-x"></i>
+                </button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Form -->
+        <form method="POST" enctype="multipart/form-data" id="meetingForm">
+            {% csrf_token %}
+            
+            <div class="form-body">
+                
+                <!-- Title Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">
+                            <i class="bi bi-type-h1"></i>
+                        </span>
+                        Meeting Title
+                        <span class="required-star">*</span>
+                    </label>
+                    <input type="text" name="title" class="form-input" placeholder="e.g., Quarterly Business Review" required>
+                    <div class="helper-text">
+                        <i class="bi bi-info-circle"></i>
+                        Enter a clear, descriptive title for the meeting
+                    </div>
+                </div>
+
+                <!-- Amount Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">
+                            <i class="fw-bold">৳</i>
+                        </span>
+                        Amount
+                        <span class="required-star">*</span>
+                    </label>
+                    <input type="number" name="amount" class="form-input" placeholder="e.g., 1000" required>
+                    <div class="helper-text">
+                        <i class="bi bi-info-circle"></i>
+                        Enter the meeting amount/cost
+                    </div>
+                </div>
+                
+                <!-- Date + Time Row -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">
+                            <i class="bi bi-clock"></i>
+                        </span>
+                        Expiry Date & Time
+                        <span class="required-star">*</span>
+                    </label>
+                    
+                    <div class="row-custom">
+                        <!-- Date -->
+                        <div class="col-custom">
+                            <input type="text" name="expire_date_date" id="expiry-date"
+                                   class="form-input bg-white"
+                                   placeholder="Select Date"
+                                   required>
+                        </div>
+
+                        <!-- Time with Clock Interface -->
+                        <div class="col-custom">
+                            <div class="clock-input-wrapper">
+                                <input type="text" name="expire_date_time" id="expiry-time"
+                                       class="form-input bg-white"
+                                       placeholder="Select Time"
+                                       readonly
+                                       required>
+                                <button type="button" class="clock-button" id="clock-toggle">
+                                    <i class="bi bi-clock"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Professional Clock Interface - Redesigned Handles -->
+                            <div class="clock-interface" id="clock-interface" style="display: none;">
+                                <!-- Header -->
+                                <div class="clock-header">
+                                    <div class="clock-header-left">
+                                        <i class="bi bi-clock-history"></i>
+                                        <span>Select Time</span>
+                                    </div>
+                                    <div class="clock-time-display" id="clock-display">12:00</div>
+                                    <button type="button" class="clock-close" id="clock-close">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                                
+                                <!-- Analog Clock - Redesigned Handles -->
+                                <div class="analog-clock-container">
+                                    <div class="analog-clock">
+                                        <div class="clock-face" id="clock-face">
+                                            <!-- Hour markers -->
+                                            <div class="hour-marker" style="transform: rotate(0deg) translateY(-75px) rotate(0deg);">12</div>
+                                            <div class="hour-marker" style="transform: rotate(30deg) translateY(-75px) rotate(-30deg);">1</div>
+                                            <div class="hour-marker" style="transform: rotate(60deg) translateY(-75px) rotate(-60deg);">2</div>
+                                            <div class="hour-marker" style="transform: rotate(90deg) translateY(-75px) rotate(-90deg);">3</div>
+                                            <div class="hour-marker" style="transform: rotate(120deg) translateY(-75px) rotate(-120deg);">4</div>
+                                            <div class="hour-marker" style="transform: rotate(150deg) translateY(-75px) rotate(-150deg);">5</div>
+                                            <div class="hour-marker" style="transform: rotate(180deg) translateY(-75px) rotate(-180deg);">6</div>
+                                            <div class="hour-marker" style="transform: rotate(210deg) translateY(-75px) rotate(-210deg);">7</div>
+                                            <div class="hour-marker" style="transform: rotate(240deg) translateY(-75px) rotate(-240deg);">8</div>
+                                            <div class="hour-marker" style="transform: rotate(270deg) translateY(-75px) rotate(-270deg);">9</div>
+                                            <div class="hour-marker" style="transform: rotate(300deg) translateY(-75px) rotate(-300deg);">10</div>
+                                            <div class="hour-marker" style="transform: rotate(330deg) translateY(-75px) rotate(-330deg);">11</div>
+                                            
+                                            <!-- REDESIGNED CLOCK HANDS -->
+                                            <!-- Hour Hand with Arrow Tip -->
+                                            <div class="clock-hour-hand" id="hour-hand"></div>
+                                            <!-- Minute Hand with Diamond Tip -->
+                                            <div class="clock-minute-hand" id="minute-hand"></div>
+                                            <!-- Enhanced Center -->
+                                            <div class="clock-center">
+                                                <div class="center-dot"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Digital Time Picker (Hour & Minute only) -->
+                                <div class="digital-time-picker">
+                                    <div class="time-picker-label">
+                                        <i class="bi bi-clock"></i>
+                                        Set time
+                                    </div>
+                                    <div class="time-picker-controls">
+                                        <div class="time-select-wrapper">
+                                            <select class="time-select" id="hour-select">
+                                                <option value="00">00</option>
+                                                <option value="01">01</option>
+                                                <option value="02">02</option>
+                                                <option value="03">03</option>
+                                                <option value="04">04</option>
+                                                <option value="05">05</option>
+                                                <option value="06">06</option>
+                                                <option value="07">07</option>
+                                                <option value="08">08</option>
+                                                <option value="09">09</option>
+                                                <option value="10">10</option>
+                                                <option value="11">11</option>
+                                                <option value="12">12</option>
+                                                <option value="13">13</option>
+                                                <option value="14">14</option>
+                                                <option value="15">15</option>
+                                                <option value="16">16</option>
+                                                <option value="17">17</option>
+                                                <option value="18">18</option>
+                                                <option value="19">19</option>
+                                                <option value="20">20</option>
+                                                <option value="21">21</option>
+                                                <option value="22">22</option>
+                                                <option value="23">23</option>
+                                            </select>
+                                            <i class="bi bi-chevron-down select-arrow"></i>
+                                        </div>
+                                        <span class="time-separator">:</span>
+                                        <div class="time-select-wrapper">
+                                            <select class="time-select" id="minute-select">
+                                                <option value="00">00</option>
+                                                <option value="05">05</option>
+                                                <option value="10">10</option>
+                                                <option value="15">15</option>
+                                                <option value="20">20</option>
+                                                <option value="25">25</option>
+                                                <option value="30">30</option>
+                                                <option value="35">35</option>
+                                                <option value="40">40</option>
+                                                <option value="45">45</option>
+                                                <option value="50">50</option>
+                                                <option value="55">55</option>
+                                            </select>
+                                            <i class="bi bi-chevron-down select-arrow"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Quick Time Buttons -->
+                                <div class="quick-times">
+                                    <button type="button" class="quick-time" data-time="00:00">
+                                        <i class="bi bi-moon-stars"></i>
+                                        <span>Midnight</span>
+                                    </button>
+                                    <button type="button" class="quick-time" data-time="12:00">
+                                        <i class="bi bi-brightness-high"></i>
+                                        <span>Noon</span>
+                                    </button>
+                                    <button type="button" class="quick-time" data-time="23:59">
+                                        <i class="bi bi-calendar-check"></i>
+                                        <span>End of Day</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Action Buttons -->
+                                <div class="clock-actions">
+                                    <button type="button" class="clock-btn clock-btn-cancel" id="clock-cancel">
+                                        <i class="bi bi-x"></i>
+                                        Cancel
+                                    </button>
+                                    <button type="button" class="clock-btn clock-btn-ok" id="clock-ok">
+                                        <i class="bi bi-check-lg"></i>
+                                        Apply
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden combined -->
+                    <input type="hidden" name="expire_date" id="expiry-datetime">
+                    
+                    <div class="helper-text">
+                        <i class="bi bi-calendar"></i>
+                        Select the expiry date and time for this meeting
+                    </div>
+                </div>
+
+                <!-- Description Field -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">
+                            <i class="bi bi-card-text"></i>
+                        </span>
+                        Description
+                    </label>
+                    
+                    <div class="quill-wrapper">
+                        <div id="quill-editor" style="height: 200px;"></div>
+                    </div>
+                    
+                    <input type="hidden" name="description" id="description-input">
+                    
+                    <div class="helper-text">
+                        <i class="bi bi-pencil"></i>
+                        Add meeting details, agenda, or notes (optional)
+                    </div>
+                </div>
+
+                <!-- Image Field (Mandatory) -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-icon">
+                            <i class="bi bi-image"></i>
+                        </span>
+                        Meeting Image
+                        <span class="required-star">*</span>
+                    </label>
+                    
+                    <input type="file" name="image" class="file-input" accept="image/*" id="image-input" required>
+                    
+                    <div class="size-note">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Note:</strong> Image size must be exactly <strong>300x200 pixels</strong>. If your image is larger, you'll be able to crop it.
+                    </div>
+                    
+                    <div id="size-error" class="size-error" style="display: none;">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span id="error-message"></span>
+                    </div>
+                    
+                    <div id="preview-container" class="preview-container">
+                        <img id="image-preview" src="" alt="Preview">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="form-footer">
+                <a href="{% url 'admin_meeting_call' %}" class="btn btn-secondary">
+                    <i class="bi bi-x"></i>
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="bi bi-check"></i>
+                    Save Meeting
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Crop Modal -->
+<div class="modal-overlay" id="cropModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>
+                <i class="bi bi-crop"></i>
+                Crop Image
+            </h3>
+            <button type="button" class="modal-close" id="closeCropModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="crop-info">
+                <i class="bi bi-info-circle-fill"></i>
+                <span>Drag the crop area to select the portion you want to use. The final image will be 300x200 pixels.</span>
+            </div>
+            
+            <div class="crop-container">
+                <img id="crop-image" src="" alt="Crop Image">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="cancelCrop">
+                <i class="bi bi-x"></i>
+                Cancel
+            </button>
+            <button type="button" class="btn btn-crop" id="applyCrop">
+                <i class="bi bi-check"></i>
+                Apply Crop
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Flatpickr JS (only for date picker) -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<!-- Quill JS -->
+<script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+<!-- Cropper.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    
+    // ==================== DATE PICKER (Flatpickr) ====================
+    flatpickr("#expiry-date", {
+        dateFormat: "Y-m-d",
+        minDate: "today",
+        altInput: true,
+        altFormat: "F j, Y",
+        onChange: function() {
+            updateHiddenDateTime();
+        }
+    });
+
+    // ==================== PROFESSIONAL CLOCK INTERFACE ====================
+    // Only Hour & Minute - NO SECOND HAND
+    const timeInput = document.getElementById('expiry-time');
+    const clockInterface = document.getElementById('clock-interface');
+    const clockToggle = document.getElementById('clock-toggle');
+    const clockClose = document.getElementById('clock-close');
+    const clockCancel = document.getElementById('clock-cancel');
+    const clockOk = document.getElementById('clock-ok');
+    const clockDisplay = document.getElementById('clock-display');
+    const hourSelect = document.getElementById('hour-select');
+    const minuteSelect = document.getElementById('minute-select');
+    const hourHand = document.getElementById('hour-hand');
+    const minuteHand = document.getElementById('minute-hand');
+    const clockFace = document.getElementById('clock-face');
+    const dateInput = document.getElementById('expiry-date');
+    const hiddenDateTime = document.getElementById('expiry-datetime');
+    
+    let currentHour = 12;
+    let currentMinute = 0;
+    
+    // Initialize time to current time
+    const now = new Date();
+    currentHour = now.getHours();
+    currentMinute = Math.floor(now.getMinutes() / 5) * 5; // Round to nearest 5 minutes
+    
+    // Update displays
+    updateTimeDisplay();
+    
+    // Toggle clock interface
+    if (clockToggle) {
+        clockToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (clockInterface.style.display === 'none' || clockInterface.style.display === '') {
+                clockInterface.style.display = 'block';
+                updateAnalogClock();
+            } else {
+                clockInterface.style.display = 'none';
+            }
+        });
+    }
+    
+    // Close clock interface
+    function closeClock() {
+        clockInterface.style.display = 'none';
+    }
+    
+    if (clockClose) clockClose.addEventListener('click', closeClock);
+    if (clockCancel) clockCancel.addEventListener('click', closeClock);
+    
+    // Update time display
+    function updateTimeDisplay() {
+        const formattedHour = String(currentHour).padStart(2, '0');
+        const formattedMinute = String(currentMinute).padStart(2, '0');
+        const timeString = `${formattedHour}:${formattedMinute}`;
+        
+        if (clockDisplay) clockDisplay.textContent = timeString;
+        if (timeInput) {
+            timeInput.value = timeString;
+            // Trigger change event
+            const event = new Event('change', { bubbles: true });
+            timeInput.dispatchEvent(event);
+        }
+        
+        // Update selects
+        if (hourSelect) hourSelect.value = String(currentHour).padStart(2, '0');
+        if (minuteSelect) minuteSelect.value = String(currentMinute).padStart(2, '0');
+        
+        // Update analog clock
+        updateAnalogClock();
+        
+        // Update hidden datetime
+        updateHiddenDateTime();
+    }
+    
+    // Update analog clock hands - ONLY HOUR AND MINUTE
+    function updateAnalogClock() {
+        if (hourHand && minuteHand) {
+            const hourAngle = (currentHour % 12) * 30 + (currentMinute * 0.5) - 90;
+            const minuteAngle = currentMinute * 6 - 90;
+            
+            hourHand.style.transform = `rotate(${hourAngle}deg) translateX(-50%)`;
+            minuteHand.style.transform = `rotate(${minuteAngle}deg) translateX(-50%)`;
+        }
+    }
+    
+    // Handle analog clock click
+    if (clockFace) {
+        clockFace.addEventListener('click', function(e) {
+            const rect = this.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX) * 180 / Math.PI;
+            let degrees = angle + 90;
+            if (degrees < 0) degrees += 360;
+            
+            // Determine if setting hour or minute based on click distance from center
+            const distance = Math.sqrt(Math.pow(e.clientX - centerX, 2) + Math.pow(e.clientY - centerY, 2));
+            const isMinute = distance > 70; // Outer circle for minutes
+            
+            if (isMinute) {
+                // Set minutes (5-minute intervals)
+                const minuteValue = Math.round(degrees / 6) * 5;
+                currentMinute = minuteValue % 60;
+            } else {
+                // Set hours
+                let hourValue = Math.round(degrees / 30) % 12;
+                if (hourValue === 0) hourValue = 12;
+                
+                // Convert to 24-hour format
+                if (currentHour >= 12) {
+                    currentHour = hourValue === 12 ? 12 : hourValue + 12;
+                } else {
+                    currentHour = hourValue === 12 ? 0 : hourValue;
+                }
+            }
+            
+            updateTimeDisplay();
+        });
+    }
+    
+    // Handle hour select change
+    if (hourSelect) {
+        hourSelect.addEventListener('change', function() {
+            currentHour = parseInt(this.value);
+            updateTimeDisplay();
+        });
+    }
+    
+    // Handle minute select change
+    if (minuteSelect) {
+        minuteSelect.addEventListener('change', function() {
+            currentMinute = parseInt(this.value);
+            updateTimeDisplay();
+        });
+    }
+    
+    // Handle quick time buttons
+    document.querySelectorAll('.quick-time').forEach(button => {
+        button.addEventListener('click', function() {
+            const [hours, minutes] = this.dataset.time.split(':').map(Number);
+            currentHour = hours;
+            currentMinute = minutes;
+            updateTimeDisplay();
+        });
+    });
+    
+    // OK button
+    if (clockOk) {
+        clockOk.addEventListener('click', function() {
+            closeClock();
+        });
+    }
+    
+    // Update hidden datetime - WITHOUT SECONDS
+    function updateHiddenDateTime() {
+        if (dateInput && dateInput.value && timeInput && timeInput.value) {
+            // Format: YYYY-MM-DD HH:MM (without seconds)
+            hiddenDateTime.value = dateInput.value + ' ' + timeInput.value;
+            console.log('Hidden datetime:', hiddenDateTime.value);
+        }
+    }
+    
+    // Close clock when clicking outside
+    document.addEventListener('click', function(e) {
+        if (clockInterface && clockToggle && 
+            clockInterface.style.display === 'block' && 
+            !clockInterface.contains(e.target) && 
+            !clockToggle.contains(e.target)) {
+            clockInterface.style.display = 'none';
+        }
+    });
+
+    // ==================== QUILL EDITOR ====================
+    var quill = new Quill('#quill-editor', {
+        theme: 'snow',
+        placeholder: 'Enter meeting description, agenda, and details...',
+        modules: {
+            toolbar: [
+                [{ 'header': [1, 2, 3, false] }],
+                ['bold', 'italic', 'underline'],
+                ['link', 'image'],
+                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                ['clean']
+            ]
+        }
+    });
+
+    // ==================== IMAGE CROP FUNCTIONALITY ====================
+    const imageInput = document.getElementById('image-input');
+    const preview = document.getElementById('image-preview');
+    const container = document.getElementById('preview-container');
+    const sizeError = document.getElementById('size-error');
+    const errorMessage = document.getElementById('error-message');
+    
+    // Crop modal elements
+    const cropModal = document.getElementById('cropModal');
+    const closeCropModal = document.getElementById('closeCropModal');
+    const cancelCrop = document.getElementById('cancelCrop');
+    const applyCrop = document.getElementById('applyCrop');
+    const cropImage = document.getElementById('crop-image');
+    
+    let cropper = null;
+    let currentFile = null;
+    
+    // Open crop modal
+    function openCropModal(imageSrc) {
+        cropModal.classList.add('active');
+        
+        // Initialize cropper after image loads
+        cropImage.onload = function() {
+            if (cropper) {
+                cropper.destroy();
+            }
+            
+            cropper = new Cropper(cropImage, {
+                aspectRatio: 300 / 200, // 3:2 aspect ratio (300x200)
+                viewMode: 1,
+                dragMode: 'move',
+                autoCropArea: 1,
+                restore: false,
+                guides: true,
+                center: true,
+                highlight: false,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                toggleDragModeOnDblclick: false,
+                ready: function() {
+                    // Set crop box to match aspect ratio
+                    const cropBoxData = {
+                        width: 300,
+                        height: 200
+                    };
+                    cropper.setCropBoxData(cropBoxData);
+                }
+            });
+        };
+        
+        cropImage.src = imageSrc;
+    }
+    
+    // Close crop modal
+    function closeCropModalFunc() {
+        cropModal.classList.remove('active');
+        if (cropper) {
+            cropper.destroy();
+            cropper = null;
+        }
+    }
+    
+    // Handle file selection
+    if (imageInput) {
+        imageInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                currentFile = file;
+                const img = new Image();
+                const objectUrl = URL.createObjectURL(file);
+                
+                img.onload = function() {
+                    // Check if image dimensions are exactly 300x200
+                    if (this.width === 300 && this.height === 200) {
+                        // Perfect size, just show preview
+                        if (preview) preview.src = objectUrl;
+                        if (container) container.style.display = 'block';
+                        if (sizeError) sizeError.style.display = 'none';
+                        URL.revokeObjectURL(objectUrl);
+                    } else {
+                        // Image needs cropping
+                        if (sizeError) {
+                            errorMessage.innerHTML = `Image dimensions (${this.width}x${this.height}) don't match 300x200. Please crop the image.`;
+                            sizeError.style.display = 'flex';
+                        }
+                        
+                        // Open crop modal
+                        openCropModal(objectUrl);
+                    }
+                };
+                img.src = objectUrl;
+            } else {
+                if (container) container.style.display = 'none';
+                if (sizeError) sizeError.style.display = 'none';
+            }
+        });
+    }
+    
+    // Close modal events
+    if (closeCropModal) {
+        closeCropModal.addEventListener('click', closeCropModalFunc);
+    }
+    
+    if (cancelCrop) {
+        cancelCrop.addEventListener('click', function() {
+            closeCropModalFunc();
+            // Clear file input
+            imageInput.value = '';
+            container.style.display = 'none';
+            sizeError.style.display = 'none';
+        });
+    }
+    
+    // Apply crop
+    if (applyCrop) {
+        applyCrop.addEventListener('click', function() {
+            if (cropper) {
+                // Get cropped canvas
+                const canvas = cropper.getCroppedCanvas({
+                    width: 300,
+                    height: 200
+                });
+                
+                // Convert canvas to blob
+                canvas.toBlob(function(blob) {
+                    // Create a new file from blob
+                    const croppedFile = new File([blob], currentFile.name, {
+                        type: currentFile.type,
+                        lastModified: Date.now()
+                    });
+                    
+                    // Update file input with cropped file
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(croppedFile);
+                    imageInput.files = dataTransfer.files;
+                    
+                    // Show preview
+                    if (preview) {
+                        preview.src = canvas.toDataURL();
+                    }
+                    if (container) {
+                        container.style.display = 'block';
+                    }
+                    
+                    // Hide error
+                    if (sizeError) {
+                        sizeError.style.display = 'none';
+                    }
+                    
+                    // Close modal
+                    closeCropModalFunc();
+                }, currentFile.type);
+            }
+        });
+    }
+    
+    // Close modal when clicking outside
+    cropModal.addEventListener('click', function(e) {
+        if (e.target === cropModal) {
+            closeCropModalFunc();
+        }
+    });
+
+    // ==================== FORM SUBMISSION ====================
+    const form = document.getElementById('meetingForm');
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            // Combine Date + Time - WITHOUT SECONDS
+            const date = document.getElementById('expiry-date').value;
+            const time = document.getElementById('expiry-time').value;
+            if (date && time) {
+                // Format: YYYY-MM-DD HH:MM (without seconds)
+                document.getElementById('expiry-datetime').value = date + " " + time;
+            }
+
+            // Save Quill content
+            const descriptionInput = document.getElementById('description-input');
+            if (descriptionInput && quill) {
+                descriptionInput.value = quill.root.innerHTML;
+            }
+
+            // Image validation (mandatory)
+            if (!imageInput || !imageInput.files[0]) {
+                alert("Please upload a meeting image!");
+                e.preventDefault();
+                return false;
+            }
+
+            // Check if modal is open (crop in progress)
+            if (cropModal.classList.contains('active')) {
+                alert("Please finish cropping the image before submitting!");
+                e.preventDefault();
+                return false;
+            }
+
+            // Loading state
+            if (submitBtn) submitBtn.classList.add('btn-loading');
+        });
+    }
+
+    // Auto-dismiss alerts
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert-modern');
+        alerts.forEach(alert => {
+            alert.style.transition = 'opacity 0.3s';
+            alert.style.opacity = '0';
+            setTimeout(() => alert.remove(), 300);
+        });
+    }, 5000);
+});
+
+
+// ==================== TITLE LIVE ALERT ====================
+const titleInput = document.getElementById("title-input");
+
+if (titleInput) {
+    titleInput.addEventListener("input", function () {
+
+        if (this.value.length > 80) {
+
+            alert("Title cannot be more than 80 characters!");
+
+            this.value = this.value.substring(0, 80);
+        }
+
+    });
+}
+
+</script>
+{% endblock content %}
