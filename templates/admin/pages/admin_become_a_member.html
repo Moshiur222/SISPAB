@@ -118,7 +118,6 @@ body{font-family:var(--font-sans);background:var(--gray-50);color:var(--gray-900
                     <tr>
                         <th>Title</th>
                         <th>Description</th>
-                        <th class="text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -126,11 +125,6 @@ body{font-family:var(--font-sans);background:var(--gray-50);color:var(--gray-900
                     <tr>
                         <td>{{ sponsor.title }}</td>
                         <td>{{ sponsor.description|safe|truncatewords:20 }}</td>
-                        <td class="text-center">
-                            <div class="btn-group">
-                                <a href="{% url 'update_become_a_member' sponsor.id %}" class="btn-edit-small"><i class="bi bi-pencil"></i></a>
-                            </div>
-                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -173,21 +167,6 @@ body{font-family:var(--font-sans);background:var(--gray-50);color:var(--gray-900
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
 
 <script>
-$(document).ready(function() {
-    // Only initialize DataTable if table exists
-    if ($('#sponsorsTable').length) {
-        $('#sponsorsTable').DataTable({
-            dom: '<"row"<"col-md-6"B><"col-md-6"f>>rtip',
-            buttons: ['copy', 'csv', 'excel', 'pdf', 'print'],
-            order: [[0, 'asc']],
-            pageLength: 10,
-            language: {
-                emptyTable: "No member records found"
-            }
-        });
-    }
-});
-
 function confirmDelete(sponsorId, sponsorName) {
     document.getElementById('deleteSponsorName').textContent = sponsorName;
     // Update this URL with your actual delete URL name

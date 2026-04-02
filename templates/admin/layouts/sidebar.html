@@ -73,12 +73,12 @@
                 </div>
               </li>
               
-              <li class="nav-item {% admin_active 'AdminMembersRulesUpdate' 'AdminMembersRulesAdd' 'create_sponsor' 'update_sponsor' 'create_become_a_member' 'update_become_a_member' 'AdminMembersRules' 'admin_sponser_list' 'admin_become_a_member' 'admin_membership_list'%}">
+              <li class="nav-item {% admin_active 'admin_membership_list_details' 'admin_member_registration_list_details' 'AdminMembersRulesUpdate' 'AdminMembersRulesAdd' 'create_sponsor' 'update_sponsor' 'create_become_a_member' 'update_become_a_member' 'AdminMembersRules' 'admin_sponser_list' 'admin_become_a_member' 'admin_membership_list'%}">
                 <a data-bs-toggle="collapse" href="#forms">
                   <p>Memberships</p>
                   <span class="caret"></span>
                 </a>
-                <div class="collapse {% if request.resolver_match.url_name in 'AdminMembersRulesUpdate AdminMembersRulesAdd create_sponsor update_sponsor create_become_a_member update_become_a_member AdminMembersRules admin_sponser_list admin_become_a_member admin_membership_list' %}show{% endif %}" id="forms">
+                <div class="collapse {% if request.resolver_match.url_name in 'admin_membership_list_details admin_member_registration_list_details AdminMembersRulesUpdate AdminMembersRulesAdd create_sponsor update_sponsor create_become_a_member update_become_a_member AdminMembersRules admin_sponser_list admin_become_a_member admin_membership_list' %}show{% endif %}" id="forms">
                   <ul class="nav nav-collapse">
                     {% comment %} <li class="">
                       <a href="">
@@ -95,7 +95,7 @@
                         <span class="sub-item">Member Registration</span>
                       </a>
                     </li> {% endcomment %}
-                    <li class="{% admin_active 'admin_membership_list' %}">
+                    <li class="{% admin_active 'admin_membership_list_details' 'admin_membership_list' 'admin_member_registration_list_details' %}">
                       <a href="{% url 'admin_membership_list' %}">
                         <span class="sub-item">Membership List</span>
                       </a>
